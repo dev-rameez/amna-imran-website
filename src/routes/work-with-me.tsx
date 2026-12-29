@@ -10,7 +10,6 @@ import {
   PageHero,
   PageSection,
   Seam,
-  VariantLabel,
 } from "@/components/site/page-kit";
 import {
   Accordion,
@@ -19,7 +18,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
-import portrait from "@/assets/amna-work-with-me.png";
+import portrait from "@/assets/amna-work-with-me-seated.png";
 
 export const Route = createFileRoute("/work-with-me")({
   head: () => ({
@@ -166,7 +165,7 @@ function ProgramCard({
         "group relative flex h-full flex-col p-8 transition-[transform,box-shadow,border-color] duration-[var(--motion-interaction)] ease-[var(--ease-out-soft)] hover:-translate-y-1.5 md:p-10",
         dark
           ? "bg-foreground text-background"
-          : "border border-[color-mix(in_oklch,var(--gold)_20%,transparent)] bg-[color-mix(in_oklch,var(--background)_72%,transparent)] hover:border-[color-mix(in_oklch,var(--gold)_45%,transparent)]",
+          : "border border-[color-mix(in_oklab,var(--gold)_20%,transparent)] bg-[color-mix(in_oklab,var(--background)_72%,transparent)] hover:border-[color-mix(in_oklab,var(--gold)_45%,transparent)]",
       )}
     >
       <span
@@ -205,20 +204,20 @@ function ElevateJourney() {
           <Reveal key={step.m} as="li" delay={(i % 3) * 140} duration="slow" className="group relative pt-10">
             <span
               aria-hidden
-              className="absolute left-5 right-0 top-[7px] h-px bg-gradient-to-r from-[var(--gold)] to-[color-mix(in_oklch,var(--gold)_12%,transparent)]"
+              className="absolute left-5 right-0 top-[7px] h-px bg-gradient-to-r from-[var(--gold)] to-[color-mix(in_oklab,var(--gold)_12%,transparent)]"
             />
             <span
               aria-hidden
               className={cn(
                 "absolute left-0 top-0 h-4 w-4 rounded-full border border-[var(--gold)] transition-colors duration-700",
                 destination
-                  ? "bg-[var(--gold)] ring-4 ring-[color-mix(in_oklch,var(--gold)_22%,transparent)]"
+                  ? "bg-[var(--gold)] ring-4 ring-[color-mix(in_oklab,var(--gold)_22%,transparent)]"
                   : "bg-foreground group-hover:bg-[var(--gold)]",
               )}
             />
             <span
               aria-hidden
-              className="pointer-events-none absolute right-0 top-5 select-none font-serif font-light leading-none text-[5rem] text-background/[0.06] transition-colors duration-700 group-hover:text-[color-mix(in_oklch,var(--gold)_22%,transparent)]"
+              className="pointer-events-none absolute right-0 top-5 select-none font-serif font-light leading-none text-[5rem] text-background/[0.06] transition-colors duration-700 group-hover:text-[color-mix(in_oklab,var(--gold)_22%,transparent)]"
             >
               {String(i + 1).padStart(2, "0")}
             </span>
@@ -234,7 +233,7 @@ function ElevateJourney() {
   );
 }
 
-function WhoThisIsForSplit() {
+function WhoThisIsFor() {
   return (
     <PageSection surface="cream">
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -245,10 +244,10 @@ function WhoThisIsForSplit() {
           </PageHeading>
           <Reveal duration="slow" delay={120}>
             <div className="mt-10 h-px w-24 bg-[var(--gold)]/70" />
-            <p className="mt-8 max-w-md font-serif font-light text-[length:var(--text-lead)] leading-snug text-foreground">
+            <p className="mt-8 max-w-md type-body text-foreground">
               You may be self-funding your development — or sponsored by your organization.
               Either way, the work is{" "}
-              <em className="italic text-gold-warm">structured, strategic, and advancement-focused.</em>
+              <em className="not-italic font-normal text-gold-ink">structured, strategic, and advancement-focused.</em>
             </p>
           </Reveal>
         </div>
@@ -256,7 +255,7 @@ function WhoThisIsForSplit() {
         <div className="relative lg:col-span-7">
           <div
             aria-hidden
-            className="absolute left-5 top-6 bottom-6 w-px bg-gradient-to-b from-[var(--gold)] via-[color-mix(in_oklch,var(--gold)_40%,transparent)] to-transparent"
+            className="absolute left-5 top-6 bottom-6 w-px bg-gradient-to-b from-[var(--gold)] via-[color-mix(in_oklab,var(--gold)_40%,transparent)] to-transparent"
           />
           <ol className="relative">
             {FOR_YOU.map((f, i) => (
@@ -275,13 +274,13 @@ function WhoThisIsForSplit() {
                 >
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <p className="flex-1 font-serif font-light text-[length:var(--text-lead)] leading-snug text-foreground transition-transform duration-500 group-hover:translate-x-1">
+                <p className="flex-1 type-body text-foreground transition-transform duration-500 group-hover:translate-x-1">
                   {f}
                 </p>
                 {i < FOR_YOU.length - 1 && (
                   <span
                     aria-hidden
-                    className="absolute bottom-0 left-16 right-0 h-px bg-[color-mix(in_oklch,var(--gold)_22%,transparent)]"
+                    className="absolute bottom-0 left-16 right-0 h-px bg-[color-mix(in_oklab,var(--gold)_22%,transparent)]"
                   />
                 )}
               </Reveal>
@@ -312,9 +311,9 @@ function WorkWithMe() {
               organizational dynamics, or protecting leadership trajectory through major career
               transitions.
             </p>
-            <p className="font-serif italic text-foreground">
+            <p className="type-body text-foreground">
               This is not generic confidence coaching. It is{" "}
-              <em className="italic text-gold-warm">evidence-informed advancement strategy</em>{" "}
+              <em className="not-italic font-normal text-gold-ink">evidence-informed advancement strategy</em>{" "}
               for women operating within real organizational systems.
             </p>
           </>
@@ -333,80 +332,30 @@ function WorkWithMe() {
           </>
         }
         aside={
-          <Reveal variant="fade-up" duration="slow" delay={140} className="relative mx-auto flex w-full max-w-[22rem] justify-center">
+          <Reveal variant="fade-up" duration="slow" delay={140} className="relative mx-auto w-fit">
             <div
               aria-hidden
-              className="absolute inset-x-0 bottom-0 top-[12%] rounded-t-full"
+              className="absolute -inset-x-4 bottom-0 top-[8%] rounded-t-full border border-b-0 border-[color-mix(in_oklab,var(--gold)_30%,transparent)]"
               style={{
                 background:
-                  "radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in oklch, var(--gold-subtle) 70%, transparent), transparent 72%)",
+                  "radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in oklab, var(--gold-subtle) 70%, transparent), transparent 72%)",
               }}
             />
-            <div aria-hidden className="absolute inset-x-[8%] bottom-0 top-[6%] rounded-t-full border border-[color-mix(in_oklch,var(--gold)_30%,transparent)]" />
+            {/* The photo is cut just below her hands, so it rests on the arch's base line. */}
             <img
               src={portrait}
               alt="Amna Imran"
-              className="relative block h-[22rem] w-auto select-none sm:h-[28rem] lg:h-[34rem]"
+              className="relative block h-[22rem] w-auto select-none sm:h-[25rem] lg:h-[34rem]"
               draggable={false}
             />
+            <div aria-hidden className="absolute -inset-x-4 bottom-0 h-px bg-[color-mix(in_oklab,var(--gold)_45%,transparent)]" />
           </Reveal>
         }
       />
 
       <Seam from="warm" into="cream" />
 
-      <VariantLabel
-        name="Option 1 — current layout"
-        note="Staggered cards"
-      />
-      {/* WHO THIS IS FOR — staggered cluster */}
-      <PageSection surface="cream">
-        <PageHeading eyebrow="Who This Is For">
-          Designed for high-performing women approaching advancement{" "}
-          <Accent>intentionally.</Accent>
-        </PageHeading>
-
-        <div className="mt-14 grid gap-x-6 gap-y-4 md:grid-cols-2 md:gap-y-6 lg:grid-cols-12 lg:items-start">
-          {FOR_YOU.map((f, i) => {
-            const layout = [
-              "lg:col-span-5",
-              "lg:col-span-7 lg:mt-8",
-              "lg:col-span-6 lg:-mt-2",
-              "lg:col-span-6 lg:mt-6",
-              "lg:col-span-7",
-              "lg:col-span-5 lg:mt-10",
-              "md:col-span-2 lg:col-span-8 lg:ml-10",
-            ][i];
-            return (
-              <Reveal
-                key={f}
-                delay={i * 60}
-                duration="slow"
-                as="article"
-                className={`${layout} group bg-background/60 border border-[color-mix(in_oklch,var(--gold)_20%,transparent)] px-5 py-5 sm:px-7 sm:py-6 flex items-center gap-5 transition-all duration-500 hover:-translate-y-1 hover:border-[color-mix(in_oklch,var(--gold)_45%,transparent)] hover:bg-background`}
-              >
-                <span className={cn(NUMERAL, "transition-colors duration-500 group-hover:bg-[var(--gold)] group-hover:text-background")}>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <p className="type-body text-copy">{f}</p>
-              </Reveal>
-            );
-          })}
-        </div>
-
-        <ChapterDivider className="mx-auto mt-16 max-w-3xl md:mt-20" />
-        <PageQuote className="mt-10">
-          You may be self-funding your development — or sponsored by your organization. Either
-          way, the work is{" "}
-          <em className="italic text-gold-warm">structured, strategic, and advancement-focused.</em>
-        </PageQuote>
-      </PageSection>
-
-      <VariantLabel
-        name="Option 2 — for client review"
-        note="Heading stays on the left · the seven points read as one numbered list joined by a gold line"
-      />
-      <WhoThisIsForSplit />
+      <WhoThisIsFor />
 
       {/* PROGRAM OVERVIEW */}
       <PageSection surface="cream" className="pt-4 md:pt-8">
@@ -530,13 +479,13 @@ function WorkWithMe() {
                     <AccordionItem key={p.t} value={p.t} className="border-b border-background/20 transition-colors duration-300 data-[state=open]:bg-background/[0.06]">
                       <AccordionTrigger className="px-3 py-6 text-left hover:no-underline group transition-colors duration-300 hover:bg-background/[0.05]">
                         <div className="flex items-baseline pr-4">
-                          <span className="font-serif text-[18px] md:text-[20px] text-background leading-snug">
+                          <span className="type-body text-pretty text-background">
                             {p.t}
                           </span>
                         </div>
                       </AccordionTrigger>
                       <AccordionContent className="pb-6 pl-3">
-                        <p className="type-body text-background/75 max-w-xl">{p.d}</p>
+                        <p className="type-body text-[length:var(--text-small)] text-background/75 max-w-xl">{p.d}</p>
                       </AccordionContent>
                     </AccordionItem>
                   ))}
@@ -555,20 +504,20 @@ function WorkWithMe() {
           Lead &amp; Thrive Through <Accent>Motherhood.</Accent>
         </PageHeading>
         <Reveal delay={60} duration="slow">
-          <p className="mt-4 font-serif italic text-gold-warm text-[clamp(1.2rem,0.8vw+0.95rem,1.5rem)]">
+          <p className="mt-4 font-serif italic text-[clamp(1.4rem,1vw+1rem,1.85rem)] leading-snug text-gold-warm">
             Strategic Career Continuity for High-Potential Women
           </p>
         </Reveal>
 
         <Reveal delay={80} duration="slow">
-          <p className="mt-10 max-w-3xl font-serif font-light text-[clamp(1.4rem,1vw+1rem,1.85rem)] leading-snug text-foreground">
+          <p className="mt-4 max-w-3xl font-serif font-light text-[clamp(1.4rem,1vw+1rem,1.85rem)] leading-snug text-foreground">
             Becoming a working parent is not simply a logistical shift. It is a{" "}
             <em className="italic text-gold-warm">profound identity transition.</em>
           </p>
         </Reveal>
 
         <Reveal delay={140} duration="slow">
-          <p className="mt-8 max-w-2xl type-body text-copy">
+          <p className="mt-5 max-w-2xl type-body text-copy">
             Research consistently shows that while most expecting mothers intend to re-engage
             fully with their careers, a significant portion leave the workforce within a year of
             having a child. The gap between intention and outcome is not about ambition. It is
@@ -630,7 +579,7 @@ function WorkWithMe() {
                 Most return-to-work support focuses on emotional adjustment or work-life balance
                 alone. This program approaches the transition strategically.
               </p>
-              <p className="mt-5 font-serif font-light text-[length:var(--text-lead)] leading-snug text-foreground">
+              <p className="mt-5 type-body text-foreground">
                 Lead &amp; Thrive Through Motherhood is designed to:
               </p>
             </Reveal>
@@ -640,7 +589,7 @@ function WorkWithMe() {
               {LT_DESIGNED_TO.map((it, i) => (
                 <Reveal key={it} as="li" delay={i * 100} duration="slow" className="flex items-center gap-5 py-4">
                   <span className={NUMERAL}>{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-serif text-[length:var(--text-lead)] text-foreground leading-snug">
+                  <span className="type-body text-foreground">
                     {it}
                   </span>
                 </Reveal>
@@ -650,11 +599,13 @@ function WorkWithMe() {
         </div>
 
         <PageQuote
+          long
           className="mt-20"
           sub="With evidence-based tools and structured preparation, this transition can become an integrated chapter of leadership growth — not a derailment."
         >
           Motherhood should not require professional self-erasure.
-          <em className="mt-1 block italic text-gold-warm">
+          <br />
+          <em className="italic text-gold-warm">
             Nor should it demand overcompensation through exhaustion.
           </em>
         </PageQuote>
@@ -670,10 +621,10 @@ function WorkWithMe() {
               delay={i * 100}
               duration="slow"
               as="div"
-              className="border border-[color-mix(in_oklch,var(--gold)_20%,transparent)] bg-[color-mix(in_oklch,var(--background)_72%,transparent)] p-8 md:p-10"
+              className="border border-[color-mix(in_oklab,var(--gold)_20%,transparent)] bg-[color-mix(in_oklab,var(--background)_72%,transparent)] p-8 md:p-10"
             >
               <p className="eyebrow text-gold-ink">{block.label}</p>
-              <div className="my-6 h-px w-full bg-[color-mix(in_oklch,var(--gold)_30%,transparent)]" />
+              <div className="my-6 h-px w-full bg-[color-mix(in_oklab,var(--gold)_30%,transparent)]" />
               <ul className="space-y-3">
                 {block.items.map((d) => (
                   <li key={d} className="flex gap-3 text-[length:var(--text-body)] leading-[1.55] text-copy">

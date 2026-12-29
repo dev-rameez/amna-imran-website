@@ -42,7 +42,9 @@ export const Route = createFileRoute("/organizations")({
   component: Organizations,
 });
 
-const BADGE = "inline-flex items-center px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.18em]";
+const BADGE = "inline-flex shrink-0 items-center px-3 py-1.5 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-white";
+
+const SIDE_TITLE = "font-serif font-normal type-h1 lg:max-xl:text-[length:var(--text-heading-2)]";
 
 /** Hero evidence card: each figure carries a gold bar that fills as it reveals. */
 function EvidenceCard() {
@@ -50,7 +52,7 @@ function EvidenceCard() {
     <Reveal variant="fade-up" duration="slow" delay={140} className="relative">
       <div className={cn(CARD, "relative px-6 py-2 sm:px-8")}>
         <span aria-hidden className="absolute left-0 top-8 h-10 w-1 bg-[var(--gold)]" />
-        <ul className="divide-y divide-[color-mix(in_oklch,var(--gold)_18%,transparent)]">
+        <ul className="divide-y divide-[color-mix(in_oklab,var(--gold)_18%,transparent)]">
           {STATS.map((s, i) => (
             <Reveal key={s.l} as="li" delay={200 + i * 140} duration="slow" className="py-6">
               <div className="font-serif font-light text-[2.75rem] leading-none text-gold-warm md:text-[3.25rem]">
@@ -58,12 +60,12 @@ function EvidenceCard() {
                 <span className="text-[1.35rem] text-copy-muted md:text-[1.6rem]">{s.suffix}</span>
               </div>
               <p className="mt-3 type-body text-copy">{s.l}</p>
-              <div aria-hidden className="relative mt-4 h-px w-full bg-[color-mix(in_oklch,var(--gold)_18%,transparent)]">
+              <div aria-hidden className="relative mt-4 h-px w-full bg-[color-mix(in_oklab,var(--gold)_18%,transparent)]">
                 <span
                   className={cn(
                     "absolute -top-px left-0 h-[3px] origin-left scale-x-0 transition-transform duration-[1800ms] ease-[var(--ease-out-soft)] motion-reduce:transition-none [.reveal-from-fade-up-shown_&]:scale-x-100",
                     s.meter === null
-                      ? "w-full bg-gradient-to-r from-[var(--gold)] via-[color-mix(in_oklch,var(--gold)_40%,transparent)] to-transparent"
+                      ? "w-full bg-gradient-to-r from-[var(--gold)] via-[color-mix(in_oklab,var(--gold)_40%,transparent)] to-transparent"
                       : "bg-[var(--gold)]",
                   )}
                   style={s.meter === null ? undefined : { width: `${s.meter}%` }}
@@ -84,10 +86,10 @@ function Diagnosis() {
     <div className="relative mt-14 grid gap-6 lg:grid-cols-2 lg:gap-8">
       <Reveal duration="slow" as="div" className={cn(CARD, "p-7 md:p-10")}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="eyebrow text-copy-muted">What isn't working</p>
-          <span className={cn(BADGE, "bg-[#efd9d6] text-[#8a4a3f]")}>Low Yield</span>
+          <h3 className={cn(SIDE_TITLE, "text-foreground")}>What isn't working</h3>
+          <span className={cn(BADGE, "bg-[#b3261e]")}>Low Yield</span>
         </div>
-        <div className="mt-6 h-px w-full bg-[color-mix(in_oklch,var(--gold)_25%,transparent)]" />
+        <div className="mt-6 h-px w-full bg-[color-mix(in_oklab,var(--gold)_25%,transparent)]" />
         <ul className="mt-2">
           {NOT_WORKING.map((item, i) => (
             <Reveal
@@ -95,16 +97,16 @@ function Diagnosis() {
               as="li"
               delay={i * 100}
               duration="slow"
-              className="flex gap-5 border-b border-[color-mix(in_oklch,var(--gold)_14%,transparent)] py-6 last:border-b-0 last:pb-0"
+              className="flex gap-5 border-b border-[color-mix(in_oklab,var(--gold)_14%,transparent)] py-6 last:border-b-0 last:pb-0"
             >
               <span
                 aria-hidden
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_oklch,var(--foreground)_22%,transparent)] font-serif italic text-[1rem] text-copy-muted"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_oklab,var(--foreground)_22%,transparent)] font-serif italic text-[1rem] text-copy-muted"
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div>
-                <h3 className="font-serif font-light type-h3 leading-tight text-foreground/80">{item.t}</h3>
+                <h4 className="font-serif font-light type-h3 leading-tight text-foreground/80">{item.t}</h4>
                 <p className="mt-2 type-body text-copy">{item.d}</p>
               </div>
             </Reveal>
@@ -114,15 +116,15 @@ function Diagnosis() {
 
       <span
         aria-hidden
-        className="absolute left-1/2 top-1/2 z-10 hidden h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--gold)] font-serif text-[1.35rem] text-background shadow-[0_0_0_8px_color-mix(in_oklch,var(--cream)_80%,transparent)] lg:flex"
+        className="absolute left-1/2 top-1/2 z-10 hidden h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--gold)] font-serif text-[1.35rem] text-background shadow-[0_0_0_8px_color-mix(in_oklab,var(--cream)_80%,transparent)] lg:flex"
       >
         →
       </span>
 
       <Reveal duration="slow" delay={120} as="div" className="bg-foreground p-7 text-background md:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="eyebrow text-gold">What moves the needle</p>
-          <span className={cn(BADGE, "bg-[#d8e3d1] text-[#4a6b3d]")}>High Impact</span>
+          <h3 className={cn(SIDE_TITLE, "text-background")}>What moves the needle</h3>
+          <span className={cn(BADGE, "bg-[#2e7d32]")}>High Impact</span>
         </div>
         <div className="mt-6 h-px w-full bg-background/20" />
         <ul className="mt-2">
@@ -138,7 +140,7 @@ function Diagnosis() {
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div>
-                <h3 className="font-serif font-light type-h3 leading-tight text-background">{item.t}</h3>
+                <h4 className="font-serif font-light type-h3 leading-tight text-background">{item.t}</h4>
                 <p className="mt-2 type-body text-background/75">{item.d}</p>
               </div>
             </Reveal>
@@ -217,27 +219,27 @@ function Organizations() {
       <Seam from="warm" into="cream" />
 
       {/* DIAGNOSIS */}
-      <PageSection surface="cream">
+      <PageSection surface="cream" className="pb-8 md:pb-10">
         <PageHeading>
           The diagnostic is clear — the <Accent>prescriptions have not been.</Accent>
         </PageHeading>
         <Diagnosis />
       </PageSection>
 
-      <Seam from="cream" into="warm" />
+      <Seam from="cream" into="warm" intensity="soft" />
 
       {/* SOUNDS FAMILIAR */}
-      <PageSection surface="warm">
+      <PageSection surface="warm" className="pt-6 pb-8 md:pt-6 md:pb-10">
         <Reveal duration="slow">
           <div className="text-center">
             <h2 className="type-h1 font-serif font-light text-foreground">
-              <Accent>Sounds familiar?</Accent>
+              <Accent>Does this sound familiar?</Accent>
             </h2>
-            <div className="mx-auto mt-5 h-px w-16 bg-[var(--gold)]/60" />
+            <div className="mx-auto mt-4 h-px w-16 bg-[var(--gold)]/60" />
           </div>
         </Reveal>
 
-        <div className="mt-14 grid gap-6 md:grid-cols-3 md:items-start">
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
           {SOUND_FAMILIAR.map((q, i) => (
             <Reveal
               key={q}
@@ -246,9 +248,7 @@ function Organizations() {
               as="article"
               className={cn(
                 CARD,
-                "group relative bg-background/70 p-7 transition-[transform,border-color] duration-500 hover:-translate-y-1 hover:border-[color-mix(in_oklch,var(--gold)_45%,transparent)] md:p-8",
-                i === 1 && "md:mt-12",
-                i === 2 && "md:mt-6",
+                "group relative bg-background/70 p-7 transition-[transform,border-color] duration-500 hover:-translate-y-1 hover:border-[color-mix(in_oklab,var(--gold)_45%,transparent)] md:p-8",
               )}
             >
               <div aria-hidden className="select-none font-serif text-6xl leading-none text-[var(--gold)]">
@@ -263,15 +263,15 @@ function Organizations() {
         </div>
       </PageSection>
 
-      <Seam from="warm" into="cream" />
+      <Seam from="warm" into="cream" intensity="soft" />
 
       {/* CORPORATE OFFERINGS */}
-      <PageSection surface="cream">
-        <PageHeading>
+      <PageSection surface="cream" className="pt-6 md:pt-6">
+        <PageHeading className="max-w-5xl">
           Four ways to move from <Accent>intention</Accent> to measurable outcome.
         </PageHeading>
         <Reveal delay={100} duration="slow">
-          <p className="mt-6 max-w-3xl type-lead font-light text-copy">
+          <p className="mt-4 max-w-3xl type-body text-copy">
             Designed for HR, L&amp;D, and leadership teams ready to go beyond programs &mdash; into
             structural change that actually retains and advances talent.
           </p>
@@ -279,10 +279,10 @@ function Organizations() {
 
         <Reveal duration="slow" delay={160}>
           <SelectablePanel
-            className="mt-14"
+            className="mt-10"
             variant="numbered"
             label="Corporate engagements"
-            panelClassName="lg:border lg:border-[color-mix(in_oklch,var(--gold)_20%,transparent)] lg:bg-background lg:p-10"
+            panelClassName="lg:border lg:border-[color-mix(in_oklab,var(--gold)_20%,transparent)] lg:bg-background lg:p-10"
             items={OFFERINGS.map((o) => ({
               label: o.tab,
               meta: o.badge,
@@ -304,7 +304,7 @@ function Organizations() {
             <Reveal key={r.l} delay={i * 120} duration="slow" as="div" className="bg-foreground p-8 md:p-10">
               <div className="font-serif font-light text-[4rem] leading-none text-gold-warm md:text-[5rem]">{r.n}</div>
               <p className="mt-6 max-w-[260px] type-body text-background/80">{r.l}</p>
-              <p className="mt-5 font-serif italic text-[length:var(--text-small)] text-background/55">{r.s}</p>
+              <p className="mt-5 text-[length:var(--text-small)] font-light text-background/60">{r.s}</p>
             </Reveal>
           ))}
         </div>
@@ -331,7 +331,7 @@ function Organizations() {
               >
                 {o.n}
               </span>
-              <p className="font-serif font-light text-[length:var(--text-lead)] leading-snug text-background sm:mt-6">{o.l}</p>
+              <p className="type-body text-background sm:mt-6">{o.l}</p>
             </Reveal>
           ))}
         </div>
@@ -366,7 +366,7 @@ function Organizations() {
             <div className="relative mt-4">
               <div
                 aria-hidden
-                className="absolute bottom-6 left-5 top-6 w-px bg-gradient-to-b from-[var(--gold)] via-[color-mix(in_oklch,var(--gold)_40%,transparent)] to-transparent"
+                className="absolute bottom-6 left-5 top-6 w-px bg-gradient-to-b from-[var(--gold)] via-[color-mix(in_oklab,var(--gold)_40%,transparent)] to-transparent"
               />
               <ol className="relative">
                 {PARTNER_CRITERIA.map((c, i) => (
@@ -377,11 +377,11 @@ function Organizations() {
                     >
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <p className="flex-1 font-serif font-light text-[length:var(--text-lead)] leading-snug text-foreground transition-transform duration-500 group-hover:translate-x-1">
+                    <p className="flex-1 type-body text-foreground transition-transform duration-500 group-hover:translate-x-1">
                       {c}
                     </p>
                     {i < PARTNER_CRITERIA.length - 1 && (
-                      <span aria-hidden className="absolute bottom-0 left-16 right-0 h-px bg-[color-mix(in_oklch,var(--gold)_22%,transparent)]" />
+                      <span aria-hidden className="absolute bottom-0 left-16 right-0 h-px bg-[color-mix(in_oklab,var(--gold)_22%,transparent)]" />
                     )}
                   </Reveal>
                 ))}
@@ -395,7 +395,7 @@ function Organizations() {
 
       {/* TRAINING BEHIND METHODOLOGY */}
       <PageSection surface="cream">
-        <PageHeading>
+        <PageHeading size="h1">
           The training behind the <Accent>methodology.</Accent>
         </PageHeading>
         <div className="relative mt-14 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
@@ -406,7 +406,7 @@ function Organizations() {
               duration="slow"
               as="article"
               className={`flex flex-col items-center gap-5 px-3 text-center ${
-                i > 0 ? "md:border-l md:border-[color-mix(in_oklch,var(--hairline)_55%,transparent)]" : ""
+                i > 0 ? "md:border-l md:border-[color-mix(in_oklab,var(--hairline)_55%,transparent)]" : ""
               }`}
             >
               <div className="flex h-20 w-full items-center justify-center md:h-24">

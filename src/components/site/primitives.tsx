@@ -107,6 +107,9 @@ export function EditorialCard({
   return <div className={cn(variantClass, accent && "card-gold-accent", className)}>{children}</div>;
 }
 
+/** Shared by every homepage quote so the marks always match. */
+export const QUOTE_MARK = "font-serif not-italic text-[1.3em] leading-[0] text-gold-warm";
+
 /**
  * Section-ending pull quote — large, visible, editorial.
  * Use at the close of narrative sections for a stronger presence than body type.
@@ -128,20 +131,17 @@ export function SectionQuote({
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 select-none font-serif text-[2.5rem] leading-none text-gold/40"
-      >
-        “
-      </span>
-      <div className="quote-voice relative pt-7 font-serif font-light type-h1 leading-[1.2] tracking-[-0.02em] text-foreground md:pt-9">
+      <div className="quote-voice quote-voice-large relative font-serif font-light type-h1 leading-[1.2] tracking-[-0.02em] text-foreground">
         <Reveal variant="fade-in" duration="slow">
+          <span className={QUOTE_MARK}>“</span>
           {children}
+          {!sub && <span className={QUOTE_MARK}>”</span>}
         </Reveal>
         {sub && (
           <Reveal variant="fade-in" duration="slow" delay={340}>
             <span className="mt-4 block font-light text-[0.62em] leading-[1.45] text-copy">
               {sub}
+              <span className={QUOTE_MARK}>”</span>
             </span>
           </Reveal>
         )}
@@ -158,12 +158,15 @@ export function SectionQuote({
 type SeamTone = "cream" | "blush" | "warm" | "dark" | "background";
 
 const SEAM_FILL: Record<SeamTone, string> = {
-  cream: "color-mix(in oklch, var(--cream) 55%, var(--background))",
-  blush: "color-mix(in oklch, var(--blush-subtle) 55%, var(--warm-cream))",
-  warm: "color-mix(in oklch, var(--warm-cream) 88%, var(--cream))",
+  cream: "color-mix(in oklab, var(--cream) 55%, var(--background))",
+  blush: "var(--blush-subtle)",
+  warm: "color-mix(in oklab, var(--warm-cream) 88%, var(--cream))",
   dark: "var(--foreground)",
   background: "var(--background)",
 };
+
+/* Matches each seam height, so an overlay seam ends flush with the section above. */
+const OVERLAP = { soft: "-mt-16 md:-mt-24", default: "-mt-20 md:-mt-28", bold: "-mt-28 md:-mt-40" } as const;
 
 export function SectionSeam({
   from,
@@ -172,6 +175,7 @@ export function SectionSeam({
   intoFill: intoOverride,
   className,
   intensity = "default",
+  overlay = false,
 }: {
   from: SeamTone;
   into: SeamTone;
@@ -181,6 +185,8 @@ export function SectionSeam({
   intoFill?: string;
   className?: string;
   intensity?: "soft" | "default" | "bold";
+  /** Pull the wave up over the section above, with only the curve itself filled. */
+  overlay?: boolean;
 }) {
   const fromFill = fromOverride ?? SEAM_FILL[from];
   const intoFill = intoOverride ?? SEAM_FILL[into];
@@ -196,16 +202,16 @@ export function SectionSeam({
      as a hard colour break; dark seams keep a crisp wave instead of a muddy fade. */
   const background = touchesDark
     ? fromFill
-    : `linear-gradient(to bottom, ${fromFill} 0%, ${fromFill} 15%, color-mix(in oklch, ${fromFill} 50%, ${intoFill}) 70%, ${intoFill} 100%)`;
+    : `linear-gradient(to bottom, ${fromFill} 0%, ${fromFill} 15%, color-mix(in oklab, ${fromFill} 50%, ${intoFill}) 70%, ${intoFill} 100%)`;
 
   return (
     <div
       aria-hidden
-      className={cn("section-seam pointer-events-none relative z-[5] -my-px", className)}
-      style={{ background }}
+      className={cn("section-seam pointer-events-none relative z-[5] -my-px", overlay && OVERLAP[intensity], className)}
+      style={{ background: overlay ? "transparent" : background }}
     >
       <div className={cn("relative w-full overflow-hidden", height)}>
-        {!touchesDark && (
+        {!touchesDark && !overlay && (
         <>
         <svg
           className="absolute inset-0 h-full w-full opacity-40"
@@ -239,7 +245,12 @@ export function SectionSeam({
         >
           <path
             fill="currentColor"
-            d="M0 94 C220 66 380 116 560 90 C740 64 900 44 1100 70 C1260 90 1350 62 1440 74 L1440 120 L0 120 Z"
+            /* An overlay is cut exactly on the gold line drawn below. */
+            d={
+              overlay
+                ? "M0 78 C200 40 360 104 540 70 C720 38 880 12 1080 46 C1240 72 1340 34 1440 52 L1440 120 L0 120 Z"
+                : "M0 94 C220 66 380 116 560 90 C740 64 900 44 1100 70 C1260 90 1350 62 1440 74 L1440 120 L0 120 Z"
+            }
           />
           <path
             fill="none"
@@ -584,7 +595,7 @@ export function SelectablePanel({
   /** numbered = 01/02 numerals, step = numerals plus a progress rail, label = type only. */
   variant?: "numbered" | "step" | "label";
   tone?: "light" | "dark";
-  /** compact = smaller row labels and detail copy, for long lists. */
+  /** compact = tighter rows and smaller markers, for long lists. */
   density?: "default" | "compact";
   /** Accessible name for the list of choices. */
   label: string;
@@ -630,7 +641,7 @@ export function SelectablePanel({
     variant === "step" ? (
       <div
         aria-hidden
-        className="mb-6 h-px w-full bg-[color-mix(in_oklch,var(--hairline)_60%,transparent)]"
+        className="mb-6 h-px w-full bg-[color-mix(in_oklab,var(--hairline)_60%,transparent)]"
       >
         <div
           className="h-px bg-[var(--gold-deep)] transition-[width] duration-[var(--motion-interaction)] ease-[var(--ease-out-soft)]"
@@ -656,14 +667,12 @@ export function SelectablePanel({
           {String(i + 1).padStart(2, "0")}
         </span>
       ) : (
-        <span aria-hidden className="selectable-bar mt-[0.85em]" />
+        <span aria-hidden className="selectable-bar mt-[0.7em]" />
       )}
       <span
         className={cn(
-          "font-serif leading-snug",
-          compact
-            ? "pt-1 text-[length:var(--text-lead)]"
-            : "text-[length:var(--text-heading-3)]",
+          "text-[length:var(--text-body)] leading-snug",
+          showMarker && (variant === "step" ? "pt-2.5" : compact ? "pt-1" : "pt-1.5"),
         )}
       >
         {item.label}
@@ -673,7 +682,10 @@ export function SelectablePanel({
           content will actually arrive: alongside, or below. */}
       <span
         aria-hidden
-        className="selectable-chevron ml-auto mt-[0.6em] font-serif text-[0.9rem] leading-none"
+        className={cn(
+          "selectable-chevron ml-auto font-serif text-[0.9rem] leading-none",
+          showMarker ? "self-center" : "mt-[0.6em]",
+        )}
       >
         {chevron}
       </span>
@@ -683,7 +695,7 @@ export function SelectablePanel({
   const detail = (item: SelectableEntry) => (
     <>
       {item.meta && <p className="eyebrow text-gold-ink mb-4">{item.meta}</p>}
-      <div className={compact ? "type-body" : "type-body-emphasis"}>{item.detail}</div>
+      <div className="type-body">{item.detail}</div>
       {footer && <div className="mt-8">{footer}</div>}
     </>
   );
@@ -704,7 +716,7 @@ export function SelectablePanel({
             <div
               key={i}
               className={cn(
-                i > 0 && "border-t border-[color-mix(in_oklch,var(--hairline)_45%,transparent)]",
+                i > 0 && "border-t border-[color-mix(in_oklab,var(--hairline)_45%,transparent)]",
               )}
             >
               <button
@@ -740,7 +752,7 @@ export function SelectablePanel({
                 className={cn(
                   "selectable-item selectable-row flex items-start gap-4",
                   rowPad,
-                  i > 0 && "border-t border-[color-mix(in_oklch,var(--hairline)_45%,transparent)]",
+                  i > 0 && "border-t border-[color-mix(in_oklab,var(--hairline)_45%,transparent)]",
                 )}
               >
                 {rowContent(item, i, "→")}
@@ -784,7 +796,7 @@ export function FounderPlaceholder({
       ? "bg-[linear-gradient(160deg,#2d2620_0%,#3b332a_60%,#4a4036_100%)]"
       : tone === "neutral"
         ? "bg-[linear-gradient(160deg,#e9e1d4_0%,#d8ccba_60%,#c4b69e_100%)]"
-        : "bg-[linear-gradient(160deg,#efd9d6_0%,#e8c9c5_45%,#dcb6b1_100%)]";
+        : "bg-[linear-gradient(160deg,#f2ede5_0%,#e6dccd_45%,#d8ccba_100%)]";
   const dark = tone === "dark";
   return (
     <figure className={cn("group relative", className)}>

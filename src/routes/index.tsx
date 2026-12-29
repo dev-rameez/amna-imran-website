@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics";
 import {
@@ -7,6 +7,7 @@ import {
   Hairline,
   Reveal,
   Section,
+  QUOTE_MARK,
   SectionQuote,
   SectionSeam,
   ParallaxLayer,
@@ -19,7 +20,6 @@ import heroPortrait from "@/assets/amna-hero-v2.png";
 import approachPortrait from "@/assets/amna-approach.png";
 import programmePortrait from "@/assets/amna-support.png";
 import founderLeaning from "@/assets/amna-founder-leaning.png";
-import logoMark from "@/assets/logo.png";
 import icfLogo from "@/assets/icf-acc.png";
 import gallupLogo from "@/assets/gallup-strengths.png";
 import cdpLogo from "@/assets/cdp.png";
@@ -173,12 +173,12 @@ const SUPPORT_FOCUS = [
  */
 const SURFACE = {
   warm: "var(--warm-cream)",
-  cream: "color-mix(in oklch, var(--cream) 82%, var(--background))",
-  creamSoft: "color-mix(in oklch, var(--cream) 55%, var(--background))",
-  blush: "color-mix(in oklch, var(--blush-subtle) 62%, var(--warm-cream))",
-  blushApproach: "color-mix(in oklch, var(--blush-subtle) 58%, var(--warm-cream))",
-  blushFounder: "color-mix(in oklch, var(--blush-subtle) 52%, var(--warm-cream))",
-  warmPathways: "color-mix(in oklch, var(--warm-cream) 88%, var(--cream))",
+  cream: "color-mix(in oklab, var(--cream) 82%, var(--background))",
+  creamSoft: "color-mix(in oklab, var(--cream) 55%, var(--background))",
+  blush: "var(--blush-subtle)",
+  blushApproach: "var(--blush-subtle)",
+  blushFounder: "var(--blush-subtle)",
+  warmPathways: "color-mix(in oklab, var(--warm-cream) 88%, var(--cream))",
 } as const;
 
 const COMPARISON = [
@@ -212,7 +212,26 @@ const COMPARISON = [
 function HomePage() {
   return (
     <>
+      <VariantLabel
+        name="Banner option 1 — current version"
+        note="Large name · AMNA behind her, IMRAN in front"
+      />
       <Hero />
+      <VariantLabel
+        name="Banner option 2 — as the client asked"
+        note="Name centred on her · some letters in front, some behind"
+      />
+      <Hero version="client" />
+      <VariantLabel
+        name="Banner option 3 — older version"
+        note="The banner before the latest feedback"
+      />
+      <Hero version="previous" />
+      <VariantLabel
+        name="Banner option 4 — new idea"
+        note="New headline · full-width name with her at the centre"
+      />
+      <HeroStatement />
       <HighPerformanceSection />
       <ProgressNarrativeSection />
       <SectionSeam
@@ -232,7 +251,9 @@ function HomePage() {
         intoFill={SURFACE.creamSoft}
       />
       <HowISupportSection />
+      {/* On lg the hill behind the programme portrait is the join instead. */}
       <SectionSeam
+        className="lg:hidden"
         from="cream"
         into="blush"
         intensity="soft"
@@ -240,16 +261,6 @@ function HomePage() {
         intoFill={SURFACE.blushApproach}
       />
       <WhyDifferentSection />
-      <VariantLabel
-        name="Variant A — for client review"
-        note="Quote beside the portrait · intersection line under the heading · 03 removed · principles as tiles"
-      />
-      <WhyDifferentVariantA />
-      <VariantLabel
-        name="Variant B — for client review"
-        note="Quote card on the portrait · centred story line · principles as pill tabs"
-      />
-      <WhyDifferentVariantB />
       <SectionSeam
         from="blush"
         into="warm"
@@ -265,68 +276,70 @@ function HomePage() {
         fromFill={SURFACE.warmPathways}
         intoFill={CLOSING_SURFACE.founder}
       />
-      <VariantLabel
-        name="Option 1 — Figma layout"
-        note="Founder, Ready to move forward and footer exactly as in Figma · cushion removed from the photo"
-      />
       <ClosingFigma />
-      <VariantLabel
-        name="Option 2 — for client review"
-        note="She leans on the dark band · call to action and footer share one dark surface"
-      />
-      <ClosingLeanOnBand />
-      <VariantLabel
-        name="Option 3 — for client review"
-        note="One warm canvas · she leans on a dark call-to-action card · light footer"
-      />
-      <ClosingLeanOnCard />
     </>
   );
 }
 
-const AMNA_TYPE = {
-  fontSize: "clamp(4.25rem, 11vw, 9.5rem)",
-  letterSpacing: "-0.06em",
-} as const;
-
-const IMRAN_TYPE = {
-  fontSize: "clamp(4rem, 10.4vw, 9rem)",
-  letterSpacing: "-0.05em",
-} as const;
+/* Sized against the lockup rather than the viewport, so the name keeps the same
+   relationship to her figure at every width. */
+const AMNA_TYPE = { fontSize: "32cqw", letterSpacing: "-0.01em" } as const;
+const IMRAN_TYPE = { fontSize: "29cqw", letterSpacing: "-0.01em" } as const;
 
 /* ---------------- HERO — Marie-style banner ---------------- */
 
-function Hero() {
+type HeroVersion = "current" | "client" | "previous";
+
+function Hero({ version = "current" }: { version?: HeroVersion }) {
+  const previous = version === "previous";
+  /* Only the first banner is the page's h1 while the options sit together. */
+  const Heading = version === "current" ? "h1" : "h2";
+
   return (
     <section className="relative overflow-x-clip bg-[var(--warm-cream)]">
       <Container className="relative pt-3 md:pt-4 lg:pt-5">
         <div className="grid items-center gap-10 md:grid-cols-12 md:gap-6 lg:gap-8">
           <div className="relative z-10 md:col-span-5">
             <Reveal variant="fade-up" duration="slow" delay={60}>
-              <h1 className="font-serif font-light leading-[1.05] tracking-[-0.02em] text-foreground">
-                <span
-                  className="block"
-                  style={{ fontSize: "clamp(1.4rem, 2.1vw, 1.95rem)", marginBottom: "0.12em" }}
-                >
-                  Strategic Leadership
-                </span>
-                <span
-                  className="block"
-                  style={{ fontSize: "clamp(1.4rem, 2.1vw, 1.95rem)", marginBottom: "0.2em" }}
-                >
-                  Coaching for
-                </span>
+              <Heading className="font-serif font-light leading-[1.05] tracking-[-0.02em] text-foreground">
+                {previous ? (
+                  <>
+                    <span
+                      className="block"
+                      style={{ fontSize: "clamp(1.4rem, 2.1vw, 1.95rem)", marginBottom: "0.12em" }}
+                    >
+                      Strategic Leadership
+                    </span>
+                    <span
+                      className="block"
+                      style={{ fontSize: "clamp(1.4rem, 2.1vw, 1.95rem)", marginBottom: "0.2em" }}
+                    >
+                      Coaching for
+                    </span>
+                  </>
+                ) : (
+                  /* One line everywhere except the narrow two-column tablet
+                     layout, where the column cannot hold it at a readable size. */
+                  <span className="mb-[0.2em] block whitespace-nowrap text-[clamp(1.25rem,6.6vw,2.2rem)] md:whitespace-normal md:text-[1.65rem] lg:whitespace-nowrap lg:text-[clamp(1.55rem,2.4vw,2.2rem)]">
+                    Strategic Leadership Coaching for
+                  </span>
+                )}
                 <span style={{ fontSize: "clamp(1.85rem, 3.4vw, 2.75rem)", lineHeight: 0.95 }}>
                   <em className="type-display-accent not-italic text-[1.34em] text-gold-warm">
                     High-Potential
                   </em>{" "}
                   <span className="font-serif font-light">Women</span>
                 </span>
-              </h1>
+              </Heading>
             </Reveal>
 
             <Reveal variant="fade-in" delay={140}>
-              <p className="mt-7 max-w-md type-lead font-light text-copy">
+              <p
+                className={cn(
+                  "mt-7 max-w-md text-copy",
+                  previous ? "type-lead font-light" : "type-body",
+                )}
+              >
                 I help ambitious women navigate bias, strengthen executive presence, and
                 accelerate their careers using evidence-based gender strategy, strengths
                 science, and systemic insights — not just anecdotal advice.
@@ -354,22 +367,148 @@ function Hero() {
           </div>
 
           <div className="md:col-span-7">
-            <HeroPortraitLockup />
+            {version === "current" && <HeroPortraitLockup />}
+            {version === "client" && <HeroPortraitLetters />}
+            {version === "previous" && <HeroPortraitPrevious />}
           </div>
         </div>
 
-        <CredentialsBand />
+        {/* Shown once, so the three banners can be compared back to back. */}
+        {version === "current" && <CredentialsBand />}
       </Container>
     </section>
   );
 }
 
 /**
+ * Seated cutout with the name split in depth, after the client's reference
+ * (marieforleo.com/about): AMNA passes behind her, IMRAN crosses in front.
+ */
+function HeroPortraitLockup() {
+  const nameRow =
+    "pointer-events-none absolute inset-x-0 flex justify-center whitespace-nowrap font-serif font-light uppercase leading-none text-gold-warm";
+
+  return (
+    <div className="relative isolate mx-auto w-full max-w-[42rem] [container-type:inline-size] lg:max-w-none">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-[18%] z-0 h-[78%] w-[84%] -translate-x-1/2 rounded-full"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 42%, color-mix(in oklab, white 70%, transparent) 0%, color-mix(in oklab, var(--gold) 16%, transparent) 38%, transparent 72%)",
+        }}
+      />
+
+      <div aria-hidden className={cn(nameRow, "top-[17%] z-[1]")} style={AMNA_TYPE}>
+        Amna
+      </div>
+
+      {/* The entrance animation makes this box its own stacking context, so the
+          z-index has to live here: on the image alone it cannot lift her above
+          the name behind. */}
+      <div className="hero-enter relative z-[2] mx-auto aspect-[5/6] w-[min(100%,30rem)] overflow-hidden md:w-[min(100%,34rem)] lg:w-[min(94%,38rem)]">
+        {/* She sits right of centre in the source file; -55.8% centres her
+            figure, not the canvas, under the name. */}
+        <img
+          src={heroPortrait}
+          alt="Amna Imran — Executive Coach"
+          draggable={false}
+          className="absolute left-1/2 top-[-38%] h-[240%] w-auto max-w-none -translate-x-[55.8%] select-none object-contain"
+          style={{
+            filter: "drop-shadow(0 18px 36px color-mix(in oklab, var(--charcoal) 12%, transparent))",
+          }}
+        />
+      </div>
+
+      <div aria-hidden className={cn(nameRow, "top-[48%] z-[3]")} style={IMRAN_TYPE}>
+        Imran
+      </div>
+    </div>
+  );
+}
+
+/* Which letters cross in front of her; the rest pass behind. AMNA opens up in
+   the middle so her face sits between AM and NA, and every letter that passes
+   behind still shows enough at the edge of her silhouette to be read. */
+const LETTER_ROWS = [
+  { word: "AMNA", front: [true, false, false, true], split: 2, fontSize: "26cqw", top: "23%" },
+  { word: "IMRAN", front: [true, false, true, true, false], split: 0, fontSize: "29cqw", top: "46%" },
+];
+
+/**
+ * Option 2 — the client's request taken literally: the name centred on her,
+ * with individual letters alternating between in front and behind.
+ */
+function HeroPortraitLetters() {
+  const layer = (inFront: boolean) =>
+    LETTER_ROWS.map((row) => (
+      <div
+        key={row.word}
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-x-0 flex justify-center whitespace-nowrap font-serif font-light leading-none text-gold-warm",
+          inFront ? "z-[3]" : "z-[1]",
+        )}
+        style={{ fontSize: row.fontSize, top: row.top }}
+      >
+        {row.word.split("").map((letter, i) => (
+          <span
+            key={i}
+            className={cn(
+              row.front[i] !== inFront && "opacity-0",
+              row.split > 0 && row.split === i && "ml-[0.85em]",
+            )}
+          >
+            {letter}
+          </span>
+        ))}
+      </div>
+    ));
+
+  return (
+    <div className="relative isolate mx-auto w-full max-w-[42rem] [container-type:inline-size] lg:max-w-none">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-[18%] z-0 h-[78%] w-[84%] -translate-x-1/2 rounded-full"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 42%, color-mix(in oklab, white 70%, transparent) 0%, color-mix(in oklab, var(--gold) 16%, transparent) 38%, transparent 72%)",
+        }}
+      />
+      {layer(false)}
+      <div className="hero-enter relative z-[2] mx-auto aspect-[5/6] w-[min(100%,30rem)] overflow-hidden md:w-[min(100%,34rem)] lg:w-[min(94%,38rem)]">
+        <img
+          src={heroPortrait}
+          alt="Amna Imran — Executive Coach"
+          draggable={false}
+          className="absolute left-1/2 top-[-38%] h-[240%] w-auto max-w-none -translate-x-[55.8%] select-none object-contain"
+          style={{
+            filter: "drop-shadow(0 18px 36px color-mix(in oklab, var(--charcoal) 12%, transparent))",
+          }}
+        />
+      </div>
+      {layer(true)}
+    </div>
+  );
+}
+
+const PREVIOUS_AMNA_TYPE = {
+  fontSize: "clamp(4.25rem, 11vw, 9.5rem)",
+  letterSpacing: "-0.06em",
+} as const;
+
+const PREVIOUS_IMRAN_TYPE = {
+  fontSize: "clamp(4rem, 10.4vw, 9rem)",
+  letterSpacing: "-0.05em",
+} as const;
+
+/**
+ * Option 3 — the banner before the latest feedback, kept as it was.
  * Seated cutout with AMNA / IMRAN split across the figure: some letters sit
  * behind her, some in front. Crop matches the last signed-off lockup; a soft
  * oval wash keeps the field from reading empty.
  */
-function HeroPortraitLockup() {
+function HeroPortraitPrevious() {
   const nameRow =
     "flex justify-center whitespace-nowrap font-serif font-light uppercase leading-[0.82] text-gold-warm";
   const nameStack =
@@ -417,16 +556,16 @@ function HeroPortraitLockup() {
         className="pointer-events-none absolute left-1/2 top-[18%] z-0 h-[78%] w-[84%] -translate-x-1/2 rounded-full"
         style={{
           background:
-            "radial-gradient(ellipse at 50% 42%, color-mix(in oklch, white 70%, transparent) 0%, color-mix(in oklch, var(--gold) 16%, transparent) 38%, transparent 72%)",
+            "radial-gradient(ellipse at 50% 42%, color-mix(in oklab, white 70%, transparent) 0%, color-mix(in oklab, var(--gold) 16%, transparent) 38%, transparent 72%)",
         }}
       />
 
       {/* Behind her: only the middle letters the figure is meant to cover */}
       <div aria-hidden className={cn(nameStack, "z-[1]")}>
-        <span className={nameRow} style={AMNA_TYPE}>
+        <span className={nameRow} style={PREVIOUS_AMNA_TYPE}>
           {amnaBehind}
         </span>
-        <span className={cn(nameRow, "-mt-[0.06em]")} style={IMRAN_TYPE}>
+        <span className={cn(nameRow, "-mt-[0.06em]")} style={PREVIOUS_IMRAN_TYPE}>
           {imranBehind}
         </span>
       </div>
@@ -440,21 +579,105 @@ function HeroPortraitLockup() {
           draggable={false}
           className="absolute left-1/2 top-[-38%] z-[2] h-[240%] w-auto max-w-none -translate-x-1/2 select-none object-contain"
           style={{
-            filter: "drop-shadow(0 18px 36px color-mix(in oklch, var(--charcoal) 12%, transparent))",
+            filter: "drop-shadow(0 18px 36px color-mix(in oklab, var(--charcoal) 12%, transparent))",
           }}
         />
       </div>
 
       {/* In front of her — enough of the name to read across the figure */}
       <div aria-hidden className={cn(nameStack, "z-[3]")}>
-        <span className={nameRow} style={AMNA_TYPE}>
+        <span className={nameRow} style={PREVIOUS_AMNA_TYPE}>
           {amnaFront}
         </span>
-        <span className={cn(nameRow, "-mt-[0.06em]")} style={IMRAN_TYPE}>
+        <span className={cn(nameRow, "-mt-[0.06em]")} style={PREVIOUS_IMRAN_TYPE}>
           {imranFront}
         </span>
       </div>
     </div>
+  );
+}
+
+/**
+ * Option 4 — leads with the site's own argument (performance alone does not
+ * guarantee progression) and keeps the service line above it. The name runs the
+ * full width of the banner and tucks behind her on both sides.
+ */
+function HeroStatement() {
+  return (
+    <section className="relative overflow-x-clip bg-[var(--warm-cream)]">
+      <Container className="relative pt-6 lg:pt-8">
+        <div className="relative isolate [container-type:inline-size]">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 top-[4cqw] z-0 h-[62cqw] w-[76cqw] -translate-x-1/2 rounded-full xl:h-[48cqw] xl:w-[60cqw]"
+            style={{
+              background:
+                "radial-gradient(ellipse at 50% 42%, color-mix(in oklab, white 70%, transparent) 0%, color-mix(in oklab, var(--gold) 16%, transparent) 38%, transparent 72%)",
+            }}
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-[13cqw] z-[1] flex justify-between whitespace-nowrap font-serif text-[12.4cqw] font-light leading-none text-gold-warm xl:top-[6.5cqw] xl:text-[14cqw]"
+          >
+            <span>AMNA</span>
+            <span>IMRAN</span>
+          </div>
+
+          <div className="hero-enter relative z-[2] mx-auto aspect-[5/6] w-[58cqw] overflow-hidden xl:w-[44cqw]">
+            <img
+              src={heroPortrait}
+              alt="Amna Imran — Executive Coach"
+              draggable={false}
+              className="absolute left-1/2 top-[-38%] h-[240%] w-auto max-w-none -translate-x-[55.8%] select-none object-contain"
+              style={{
+                filter:
+                  "drop-shadow(0 18px 36px color-mix(in oklab, var(--charcoal) 12%, transparent))",
+              }}
+            />
+          </div>
+
+          <div className="relative z-[3] grid gap-8 pb-12 pt-10 md:grid-cols-2 md:gap-10 xl:pointer-events-none xl:absolute xl:inset-x-0 xl:bottom-0 xl:grid-cols-[31cqw_31cqw] xl:items-end xl:justify-between xl:gap-0 xl:pt-0">
+            <Reveal variant="fade-up" duration="slow" delay={60} className="xl:pointer-events-auto">
+              <p className="eyebrow mb-4 text-gold-ink">
+                Strategic leadership coaching for high-potential women
+              </p>
+              <h2 className="font-serif text-[clamp(2.1rem,3.1vw,3rem)] text-balance font-light leading-[1.08] tracking-[-0.02em] text-foreground">
+                Your performance got you here.
+                <span className="mt-1 block">
+                  <em className="type-display-accent text-gold-warm" style={{ lineHeight: 0.8 }}>
+                    Strategy
+                  </em>{" "}
+                  takes you further.
+                </span>
+              </h2>
+            </Reveal>
+
+            <Reveal variant="fade-up" delay={180} className="xl:pointer-events-auto">
+              <p className="type-body text-copy">
+                I help ambitious women navigate bias, strengthen executive presence and
+                accelerate their careers — with evidence, not anecdotal advice.
+              </p>
+              <div className="mt-7 flex flex-col gap-3">
+                <Link
+                  to="/contact"
+                  className="cta-primary w-full justify-between text-left"
+                  onClick={() => track("strategic_clarity_call", { section: "hero_intro" })}
+                >
+                  Book a Strategic Clarity Call <span aria-hidden className="cta-arrow">→</span>
+                </Link>
+                <Link
+                  to="/organizations"
+                  className="cta-secondary w-full justify-between text-left"
+                  onClick={() => track("organisational_engagement", { section: "hero_intro" })}
+                >
+                  For Corporate &amp; HR Enquiries <span aria-hidden className="cta-arrow">→</span>
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </Container>
+    </section>
   );
 }
 
@@ -477,14 +700,14 @@ function CredentialsBand() {
         <div className="mb-8 flex items-center justify-center gap-4 md:mb-10">
           <span
             aria-hidden
-            className="h-px w-10 bg-[color-mix(in_oklch,var(--gold)_30%,transparent)]"
+            className="h-px w-10 bg-[color-mix(in_oklab,var(--gold)_30%,transparent)]"
           />
           <span className="eyebrow text-copy-muted" style={{ letterSpacing: "0.22em" }}>
             Credentials
           </span>
           <span
             aria-hidden
-            className="h-px w-10 bg-[color-mix(in_oklch,var(--gold)_30%,transparent)]"
+            className="h-px w-10 bg-[color-mix(in_oklab,var(--gold)_30%,transparent)]"
           />
         </div>
       </Reveal>
@@ -496,7 +719,7 @@ function CredentialsBand() {
                 "flex flex-col items-center gap-4 px-4 text-center md:px-8",
                 i > 0 && "md:border-l",
               )}
-              style={i > 0 ? { borderColor: "color-mix(in oklch, var(--gold) 8%, transparent)" } : {}}
+              style={i > 0 ? { borderColor: "color-mix(in oklab, var(--gold) 8%, transparent)" } : {}}
             >
               <div className="flex h-24 w-full items-center justify-center md:h-28">
                 <img
@@ -537,19 +760,21 @@ function HighPerformanceSection() {
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 70% 50% at 15% 20%, color-mix(in oklch, var(--gold-subtle) 55%, transparent), transparent 70%), radial-gradient(ellipse 55% 45% at 90% 75%, color-mix(in oklch, var(--blush-subtle) 70%, transparent), transparent 65%)",
+              "radial-gradient(ellipse 70% 50% at 15% 20%, color-mix(in oklab, var(--gold-subtle) 55%, transparent), transparent 70%), radial-gradient(ellipse 55% 45% at 90% 75%, color-mix(in oklab, var(--blush-subtle) 70%, transparent), transparent 65%)",
           }}
         />
       </ParallaxLayer>
 
       <Container className="relative">
         <Reveal variant="fade-in" duration="slow">
-          <p className="eyebrow text-gold-ink mb-5">The performance paradox</p>
+          <p className="eyebrow text-gold-ink mb-2">The performance paradox</p>
           <h2 className="type-display max-w-4xl font-light">
             High Performance Alone,
             <br />
             <span className="text-foreground/90">Does Not </span>
-            <em className="type-display-accent text-gold-warm">Guarantee</em>
+            <em className="type-display-accent text-gold-warm">
+              Guarantee
+            </em>
             <br />
             Progression
           </h2>
@@ -561,7 +786,7 @@ function HighPerformanceSection() {
           {/* Connector — carries the eye from the formula across to its outcome. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute left-[41.666%] top-16 bottom-16 hidden w-px bg-gradient-to-b from-transparent via-[color-mix(in_oklch,var(--gold)_45%,transparent)] to-transparent lg:block"
+            className="pointer-events-none absolute left-[41.666%] top-16 bottom-16 hidden w-px bg-gradient-to-b from-transparent via-[color-mix(in_oklab,var(--gold)_45%,transparent)] to-transparent lg:block"
           />
 
           {/* Formula — large numerals, hairline spine */}
@@ -572,7 +797,7 @@ function HighPerformanceSection() {
               </Reveal>
               <div
                 aria-hidden
-                className="absolute left-[1.25rem] top-12 bottom-2 w-px bg-gradient-to-b from-[var(--gold)] via-[color-mix(in_oklch,var(--gold)_40%,transparent)] to-transparent"
+                className="absolute left-[1.25rem] top-12 bottom-2 w-px bg-gradient-to-b from-[var(--gold)] via-[color-mix(in_oklab,var(--gold)_40%,transparent)] to-transparent"
               />
               <ol className="relative space-y-0">
                 {TRADITIONAL.map((t, i) => (
@@ -587,7 +812,7 @@ function HighPerformanceSection() {
                     <span className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--warm-cream)] font-serif italic text-[1rem] text-gold-deep">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <p className="pt-1.5 font-serif text-[length:var(--text-lead)] leading-snug text-foreground">
+                    <p className="pt-1.5 type-body text-copy">
                       {t}
                     </p>
                   </Reveal>
@@ -639,48 +864,71 @@ function HighPerformanceSection() {
 function ChapterDivider({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn("flex items-center gap-4", className)}>
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[color-mix(in_oklch,var(--gold)_42%,transparent)]" />
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[color-mix(in_oklab,var(--gold)_42%,transparent)]" />
       <span className="h-1.5 w-1.5 rotate-45 bg-[var(--gold-deep)]" />
-      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[color-mix(in_oklch,var(--gold)_42%,transparent)]" />
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[color-mix(in_oklab,var(--gold)_42%,transparent)]" />
     </div>
   );
 }
 
 /**
- * Closing statement for a chapter. Both script phrases share one size, so the
- * statement and its payoff read as a pair instead of two different voices.
+ * Closing statement for a chapter, opened and closed with real quotation marks.
+ *
+ * stacked — each phrase on its own line.
+ * paired  — each serif phrase runs on into its script phrase, giving two lines.
+ *
+ * When there is a `subAccent` the second half is a payoff, so it matches the
+ * size of the first. Otherwise `sub` is supporting prose and stays smaller.
  */
 function ChapterQuote({
   lead,
   accent,
   sub,
   subAccent,
+  layout = "stacked",
 }: {
   lead: ReactNode;
   accent: ReactNode;
   sub: ReactNode;
   subAccent?: ReactNode;
+  layout?: "stacked" | "paired";
 }) {
+  const paired = layout === "paired";
   const statement =
     "font-serif font-light type-h1 leading-[1.2] tracking-[-0.02em] text-foreground";
+  const script = "type-display-accent text-gold-warm";
+  const line = paired ? "ml-[0.12em] inline" : "mt-1 block";
+  const mark = QUOTE_MARK;
+  const open = <span className={mark}>“</span>;
+  const close = <span className={mark}>”</span>;
+
   return (
-    <figure className="quote-voice mx-auto max-w-3xl text-center">
-      <div aria-hidden className="flex items-center justify-center gap-4">
-        <span className="h-px w-14 bg-gradient-to-r from-transparent to-[color-mix(in_oklch,var(--gold)_55%,transparent)]" />
-        <span className="translate-y-2 font-serif text-[2.5rem] leading-none text-[color-mix(in_oklch,var(--gold)_60%,transparent)]">
-          “
-        </span>
-        <span className="h-px w-14 bg-gradient-to-l from-transparent to-[color-mix(in_oklch,var(--gold)_55%,transparent)]" />
-      </div>
-      <blockquote className="mt-3">
+    <figure
+      className={cn(
+        "quote-voice quote-voice-large mx-auto text-center",
+        paired ? "max-w-6xl" : "max-w-4xl",
+      )}
+    >
+      <blockquote>
         <p className={statement}>
-          {lead}
-          <em className="type-display-accent mt-1 block text-gold-warm">{accent}</em>
+          {open}
+          {lead}{" "}
+          <span className={line}>
+            <em className={script}>{accent}</em>
+          </span>
         </p>
-        <p className="mx-auto mt-5 max-w-xl type-lead text-copy">{sub}</p>
-        {subAccent && (
-          <p className={cn(statement, "mt-1")}>
-            <em className="type-display-accent block text-gold-warm">{subAccent}</em>
+        {subAccent ? (
+          <p className={cn(statement, "mt-3")}>
+            {sub}{" "}
+            <span className={line}>
+              <em className={script}>{subAccent}</em>
+              {close}
+            </span>
+          </p>
+        ) : (
+          <p className="mx-auto mt-5 max-w-xl type-lead text-copy">
+            {sub}
+            {close}
           </p>
         )}
       </blockquote>
@@ -714,18 +962,18 @@ function InternalNarratives() {
               delay={i * 110}
               variant="fade-up"
               duration="slow"
-              className="relative overflow-hidden border border-[color-mix(in_oklch,var(--gold)_20%,transparent)] bg-[color-mix(in_oklch,var(--background)_55%,transparent)] px-6 pb-6 pt-5"
+              className="relative overflow-hidden border border-[color-mix(in_oklab,var(--gold)_20%,transparent)] bg-[color-mix(in_oklab,var(--background)_55%,transparent)] px-6 pb-6 pt-5"
             >
               <span
                 aria-hidden
-                className="pointer-events-none absolute -right-1 -top-5 select-none font-serif text-[6.5rem] leading-none text-[color-mix(in_oklch,var(--gold)_13%,transparent)]"
+                className="pointer-events-none absolute -right-1 -top-5 select-none font-serif text-[6.5rem] leading-none text-[color-mix(in_oklab,var(--gold)_13%,transparent)]"
               >
                 “
               </span>
               <span className="block font-serif text-[0.95rem] italic text-gold-deep">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <span aria-hidden className="mt-3 block h-px w-8 bg-[color-mix(in_oklch,var(--gold)_55%,transparent)]" />
+              <span aria-hidden className="mt-3 block h-px w-8 bg-[color-mix(in_oklab,var(--gold)_55%,transparent)]" />
               <blockquote className="relative mt-4">
                 <p className="font-serif italic text-[clamp(1.2rem,0.8vw+0.95rem,1.5rem)] leading-[1.35] text-foreground">
                   {q}
@@ -737,12 +985,32 @@ function InternalNarratives() {
       </div>
 
       <Reveal variant="fade-in" duration="slow" delay={120} className="mt-14 md:mt-16">
-        <ChapterQuote
-          lead="The challenge is not a lack of"
-          accent="ambition or ability"
-          sub="— but a lack of access to the unwritten rules of"
-          subAccent="advancement."
+        <VariantLabel
+          name="Option 1 — for client review"
+          note="Quote on two lines · each phrase runs on into its highlighted words"
         />
+        <div className="py-14 md:py-16">
+          <ChapterQuote
+            lead="The challenge is not a lack of"
+            accent="ambition or ability"
+            sub="— but a lack of access to the unwritten rules of"
+            subAccent="advancement."
+            layout="paired"
+          />
+        </div>
+        <VariantLabel
+          name="Option 2 — for client review"
+          note="Quote stacked on four lines, as now · matching text sizes"
+        />
+        <div className="pt-14 md:pt-16">
+          <ChapterQuote
+            lead="The challenge is not a lack of"
+            accent="ambition or ability"
+            sub="— but a lack of access to the unwritten rules of"
+            subAccent="advancement."
+            layout="stacked"
+          />
+        </div>
       </Reveal>
     </div>
   );
@@ -767,7 +1035,7 @@ function ProgressNarrativeSection() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 60% 45% at 85% 8%, color-mix(in oklch, var(--gold-subtle) 40%, transparent), transparent 70%)",
+            "radial-gradient(ellipse 60% 45% at 85% 8%, color-mix(in oklab, var(--gold-subtle) 40%, transparent), transparent 70%)",
         }}
       />
 
@@ -785,7 +1053,7 @@ function ProgressNarrativeSection() {
             </h2>
           </Reveal>
           <Reveal delay={80} variant="fade-in" duration="slow" className="lg:col-span-6">
-            <div className="max-w-xl space-y-4 type-body text-copy lg:border-l lg:border-[color-mix(in_oklch,var(--gold)_35%,transparent)] lg:pl-8">
+            <div className="max-w-xl space-y-4 type-body text-copy lg:border-l lg:border-[color-mix(in_oklab,var(--gold)_35%,transparent)] lg:pl-8">
               <p>
                 On the surface, it appears that gender equality at work has largely been achieved.
                 Women are highly educated, widely represented in professional roles, and many
@@ -800,7 +1068,7 @@ function ProgressNarrativeSection() {
         </div>
 
         <Reveal variant="fade-in" duration="slow" className="mt-10 md:mt-12">
-          <div className="flex flex-col gap-3 border-y border-[color-mix(in_oklch,var(--gold)_26%,transparent)] py-6 text-center md:flex-row md:items-center md:justify-between md:gap-10 md:text-left">
+          <div className="flex flex-col gap-3 border-y border-[color-mix(in_oklab,var(--gold)_26%,transparent)] py-6 text-center md:flex-row md:items-center md:justify-between md:gap-10 md:text-left">
             <p className="shrink-0 font-serif italic text-[clamp(1.5rem,1.2vw+1rem,2.2rem)] leading-tight text-gold-warm">
               So why does this persist?
             </p>
@@ -816,7 +1084,7 @@ function ProgressNarrativeSection() {
           <span
             key={activeGap}
             aria-hidden
-            className="hero-enter-soft pointer-events-none absolute -top-10 right-0 hidden select-none font-serif font-light leading-none tracking-[-0.04em] text-[clamp(7rem,13vw,11rem)] text-[color-mix(in_oklch,var(--gold)_10%,transparent)] md:block"
+            className="hero-enter-soft pointer-events-none absolute -top-10 right-0 hidden select-none font-serif font-light leading-none tracking-[-0.04em] text-[clamp(7rem,13vw,11rem)] text-[color-mix(in_oklab,var(--gold)_10%,transparent)] md:block"
           >
             {String(activeGap + 1).padStart(2, "0")}
           </span>
@@ -838,7 +1106,7 @@ function ProgressNarrativeSection() {
               density="compact"
               label="Eight persistent gaps"
               listClassName="lg:col-span-7"
-              panelClassName="lg:col-span-5 lg:sticky lg:top-28 lg:self-start lg:border lg:border-t-2 lg:border-[color-mix(in_oklch,var(--gold)_22%,transparent)] lg:border-t-[color:var(--gold)] lg:bg-[color-mix(in_oklch,var(--background)_60%,transparent)] lg:p-8 lg:shadow-[var(--shadow-soft)]"
+              panelClassName="lg:col-span-5 lg:sticky lg:top-28 lg:self-start lg:border lg:border-t-2 lg:border-[color-mix(in_oklab,var(--gold)_22%,transparent)] lg:border-t-[color:var(--gold)] lg:bg-[color-mix(in_oklab,var(--background)_60%,transparent)] lg:p-8 lg:shadow-[var(--shadow-soft)]"
               items={GAPS.map((g) => ({
                 label: g.t,
                 meta: "How it operates",
@@ -869,6 +1137,87 @@ function ProgressNarrativeSection() {
 
 /* ---------------- MOTHERHOOD + PSYCHOLOGICAL IMPACT ---------------- */
 
+/* Temporary: the same block in each candidate gold, so the client can choose.
+   Overriding the tokens here leaves the rest of the site on its current gold. */
+const GOLD_OPTIONS: { name: string; note: string; style?: CSSProperties }[] = [
+  {
+    name: "Gold option 1 — current gold",
+    note: "Only the pink is removed · golds stay as they are on the site now",
+  },
+  {
+    name: "Gold option 2 — brand gold, darker small labels",
+    note: "Headings in #B89A6A · small labels one shade darker so they stay readable",
+    style: { "--gold-warm": "#b89a6a", "--gold": "#b89a6a" } as CSSProperties,
+  },
+  {
+    name: "Gold option 3 — brand gold everywhere",
+    note: "#B89A6A for headings and small labels alike, exactly as on the colour board",
+    style: {
+      "--gold-warm": "#b89a6a",
+      "--gold": "#b89a6a",
+      "--gold-ink": "#b89a6a",
+    } as CSSProperties,
+  },
+];
+
+function MotherhoodIntro() {
+  return (
+      <div className="grid gap-10 md:grid-cols-12 md:items-start md:gap-10">
+      <Reveal variant="fade-in" duration="slow" className="md:col-span-5">
+        <p className="eyebrow text-gold-ink mb-6">Life transitions</p>
+        <h2 className="type-display max-w-4xl font-light">
+          The{" "}
+          <em className="type-display-accent not-italic text-gold-warm">
+            Motherhood
+          </em>{" "}
+          <span className="block sm:inline">Penalty</span>
+          <br className="hidden sm:inline" />
+          <span className="text-foreground/90">and Life Transitions</span>
+        </h2>
+        <span aria-hidden className="mt-8 hidden h-px w-24 bg-gradient-to-r from-[var(--gold)] to-transparent md:block" />
+      </Reveal>
+
+      <div className="max-w-2xl space-y-5 type-body text-copy md:col-span-7 md:mt-10 md:border-l md:border-[color-mix(in_oklab,var(--gold)_35%,transparent)] md:pl-8">
+        {/* Three deliberately different weights rather than three identical
+            paragraphs: the finding, the contrast that lands it, then the
+            conclusion. Review flagged this block as paragraph-heavy. */}
+        <Reveal variant="fade-in">
+          <p>
+            Research across regions consistently shows that career interruptions associated
+            with caregiving — particularly motherhood — can significantly alter advancement
+            trajectories. Even when women return with equal or greater capability, they may be
+            perceived as{" "}
+            <span className="emphasis-mark">
+              less committed, less available, or less leadership-ready
+            </span>
+            .
+          </p>
+        </Reveal>
+        <Reveal delay={100} variant="fade-in">
+          <p>
+            Meanwhile, men often experience neutral or even positive career effects from
+            fatherhood —{" "}
+            <em
+                className="type-display-accent ml-[0.1em] not-italic text-gold-warm"
+                style={{ fontSize: "2.4em", lineHeight: 0 }}
+              >
+              the fatherhood bonus
+            </em>
+            .
+          </p>
+        </Reveal>
+        <Reveal delay={160} variant="fade-in">
+          <p>
+            These patterns persist{" "}
+            <span className="emphasis-mark">despite formal policies</span> designed to support
+            work-life balance.
+          </p>
+        </Reveal>
+      </div>
+      </div>
+  );
+}
+
 /**
  * The five impacts are conceptually central, so they behave like content rather
  * than decoration: each pill selects and reveals a short explanation beneath the
@@ -890,7 +1239,7 @@ function ImpactPills() {
             <button
               key={t}
               {...getItemProps(i)}
-              className="selectable-item inline-flex w-fit max-w-full items-center gap-3 rounded-full border border-[color-mix(in_oklch,var(--gold)_22%,transparent)] bg-[color-mix(in_oklch,var(--background)_70%,transparent)] px-5 py-3 text-[length:var(--text-body)] leading-snug data-[active=true]:border-[var(--gold-deep)] data-[active=true]:bg-[color-mix(in_oklch,var(--gold-subtle)_75%,var(--background))]"
+              className="selectable-item inline-flex w-fit max-w-full items-center gap-3 rounded-full border border-[color-mix(in_oklab,var(--gold)_22%,transparent)] bg-[color-mix(in_oklab,var(--background)_70%,transparent)] px-5 py-3 text-[length:var(--text-body)] leading-snug data-[active=true]:border-[var(--gold-deep)] data-[active=true]:bg-[color-mix(in_oklab,var(--gold-subtle)_75%,var(--background))]"
             >
               <Icon size={20} strokeWidth={1.75} className="shrink-0 text-gold-deep" />
               {t}
@@ -902,9 +1251,9 @@ function ImpactPills() {
       <div
         {...panelProps}
         data-state={panelState}
-        className="selectable-panel mt-7 border-t border-[color-mix(in_oklch,var(--gold)_28%,transparent)] pt-6"
+        className="selectable-panel mt-7 border-t border-[color-mix(in_oklab,var(--gold)_28%,transparent)] pt-6"
       >
-        <p className="type-body-emphasis text-copy">{current.d}</p>
+        <p className="type-body text-copy">{current.d}</p>
       </div>
     </div>
   );
@@ -917,59 +1266,17 @@ function MotherhoodSection() {
       surface="blush"
       pad="none"
       className="relative overflow-x-clip section-pad-top-major section-pad-bottom-major"
-      style={{ background: "color-mix(in oklch, var(--blush-subtle) 62%, var(--warm-cream))" }}
+      style={{ background: "var(--blush-subtle)" }}
     >
       <Container className="relative z-10">
-        <div className="grid gap-10 md:grid-cols-12 md:items-start md:gap-10">
-        <Reveal variant="fade-in" duration="slow" className="md:col-span-5">
-          <p className="eyebrow text-gold-ink mb-6">Life transitions</p>
-          <h2 className="type-display max-w-4xl font-light">
-            The{" "}
-            <em className="type-display-accent not-italic text-gold-warm">
-              Motherhood
-            </em>{" "}
-            <span className="block sm:inline">Penalty</span>
-            <br />
-            <span className="text-foreground/90">and Life Transitions</span>
-          </h2>
-          <span aria-hidden className="mt-8 hidden h-px w-24 bg-gradient-to-r from-[var(--gold)] to-transparent md:block" />
-        </Reveal>
-
-        <div className="max-w-2xl space-y-5 type-body text-copy md:col-span-7 md:mt-10 md:border-l md:border-[color-mix(in_oklch,var(--gold)_35%,transparent)] md:pl-8">
-          {/* Three deliberately different weights rather than three identical
-              paragraphs: the finding, the contrast that lands it, then the
-              conclusion. Review flagged this block as paragraph-heavy. */}
-          <Reveal variant="fade-in">
-            <p>
-              Research across regions consistently shows that career interruptions associated
-              with caregiving — particularly motherhood — can significantly alter advancement
-              trajectories. Even when women return with equal or greater capability, they may be
-              perceived as{" "}
-              <span className="emphasis-mark">
-                less committed, less available, or less leadership-ready
-              </span>
-              .
-            </p>
-          </Reveal>
-          <Reveal delay={100} variant="fade-in">
-            <p className="font-serif text-[length:var(--text-lead)] leading-snug text-foreground">
-              Meanwhile, men often experience neutral or even positive career effects from
-              fatherhood —{" "}
-              <em className="type-display-accent not-italic italic text-gold-warm">
-                the fatherhood bonus
-              </em>
-              .
-            </p>
-          </Reveal>
-          <Reveal delay={160} variant="fade-in">
-            <p>
-              These patterns persist{" "}
-              <span className="emphasis-mark">despite formal policies</span> designed to support
-              work-life balance.
-            </p>
-          </Reveal>
-        </div>
-        </div>
+        {GOLD_OPTIONS.map((option, i) => (
+          <div key={option.name} style={option.style}>
+            <VariantLabel name={option.name} note={option.note} />
+            <div className={i < GOLD_OPTIONS.length - 1 ? "py-14" : "pt-14"}>
+              <MotherhoodIntro />
+            </div>
+          </div>
+        ))}
 
         {/* Psychological impact — same surface */}
         <div className="relative mt-14 md:mt-20">
@@ -1002,14 +1309,29 @@ function MotherhoodSection() {
           </div>
 
           <Reveal variant="fade-in" duration="slow" delay={120} className="mt-14 md:mt-20">
+            <VariantLabel
+              name="Quote option 1 — for client review"
+              note="Finishes in gold on “never explained.”"
+            />
             <SectionQuote>
               Over time, this leads not to quitting ambition — but to{" "}
-              <em className="italic text-gold-warm">
+              <em className="type-display-accent not-italic text-gold-warm">
                 disengagement, burnout, and premature exit
               </em>{" "}
+              from a game whose rules were{" "}
+              <em className="type-display-accent not-italic text-gold-warm">never explained.</em>
+            </SectionQuote>
+            <VariantLabel
+              name="Quote option 2 — for client review"
+              note="Finishes in gold on “whose rules were never explained.”"
+            />
+            <SectionQuote>
+              Over time, this leads not to quitting ambition — but to{" "}
               <em className="type-display-accent not-italic text-gold-warm">
-                from a game whose rules were never explained.
-              </em>
+                disengagement, burnout, and premature exit
+              </em>{" "}
+              from a game{" "}
+              <em className="type-display-accent not-italic text-gold-warm">whose rules were never explained.</em>
             </SectionQuote>
           </Reveal>
 
@@ -1020,8 +1342,8 @@ function MotherhoodSection() {
               aria-hidden
               className="mt-12 flex flex-col items-center md:mt-16"
             >
-              <span className="block h-16 w-px bg-gradient-to-b from-transparent to-[color-mix(in_oklch,var(--charcoal)_55%,transparent)] md:h-24" />
-              <span className="mt-1 block h-2 w-2 rotate-45 bg-[color-mix(in_oklch,var(--charcoal)_65%,transparent)]" />
+              <span className="block h-16 w-px bg-gradient-to-b from-transparent to-[color-mix(in_oklab,var(--charcoal)_55%,transparent)] md:h-24" />
+              <span className="mt-1 block h-2 w-2 rotate-45 bg-[color-mix(in_oklab,var(--charcoal)_65%,transparent)]" />
             </div>
           </Reveal>
         </div>
@@ -1046,7 +1368,7 @@ function StrategicWayForwardSection() {
       surface="blush"
       pad="none"
       className="relative overflow-x-clip section-pad-bottom-major"
-      style={{ background: "color-mix(in oklch, var(--blush-subtle) 62%, var(--warm-cream))" }}
+      style={{ background: "var(--blush-subtle)" }}
     >
       {/* Motif carried over from the motherhood section above. */}
       <div
@@ -1054,7 +1376,7 @@ function StrategicWayForwardSection() {
         className="pointer-events-none absolute -right-40 -top-24 h-[520px] w-[520px]"
       >
         <ParallaxLayer speed={0.14} className="h-full w-full">
-          <div className="h-full w-full rounded-full border border-[color-mix(in_oklch,var(--gold)_16%,transparent)]" />
+          <div className="h-full w-full rounded-full border border-[color-mix(in_oklab,var(--gold)_16%,transparent)]" />
         </ParallaxLayer>
       </div>
 
@@ -1066,7 +1388,7 @@ function StrategicWayForwardSection() {
               Forward
             </em>
           </h2>
-          <p className="type-body mt-8 max-w-2xl text-copy md:ml-[18%] md:border-l md:border-[color-mix(in_oklch,var(--gold)_35%,transparent)] md:pl-8">
+          <p className="type-body mt-8 max-w-2xl text-copy md:ml-[18%] md:border-l md:border-[color-mix(in_oklab,var(--gold)_35%,transparent)] md:pl-8">
             Understanding these dynamics is not about assigning blame or fostering pessimism. It is
             about recognizing that career progression occurs within complex systems — and that
             success requires both individual excellence and strategic navigation.
@@ -1110,41 +1432,43 @@ function StrategicWayForwardSection() {
 /* ---------------- HOW I SUPPORT ---------------- */
 
 /**
- * Floor and contact shadow for a full-length cut-out. Values are percentages
- * of the image box, measured from where the feet sit in each source file, so
- * they stay under her feet at every rendered size.
+ * Full-width rise the programme portrait stands behind, cropping it at the
+ * trouser hem. The crest stays level across the middle so both hems are cut at
+ * the same height. "section" runs on into the next section's colour; "fade"
+ * melts back into the current one, for when the cards stack underneath.
  */
-function PortraitFloor({
-  feetTop,
-  feetLeft,
-  feetWidth,
-}: {
-  feetTop: number;
-  feetLeft: number;
-  feetWidth: number;
-}) {
+function PortraitHill({ ending, className }: { ending: "section" | "fade"; className?: string }) {
+  const fillId = `portrait-hill-${ending}`;
+  const crest = "M0 104 C200 122 380 14 600 5 C700 1 800 1 900 6 C1100 18 1260 92 1440 74";
   return (
-    <>
-      <div
-        aria-hidden
-        className="absolute left-0 right-0 h-[8%] -translate-y-1/2 rounded-[50%]"
-        style={{
-          top: `${feetTop}%`,
-          background:
-            "radial-gradient(closest-side, color-mix(in oklch, var(--gold) 30%, transparent), transparent)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="absolute h-[4%] -translate-y-1/2 rounded-[50%] bg-black/15 blur-xl"
-        style={{ top: `${feetTop}%`, left: `${feetLeft - 8}%`, width: `${feetWidth + 16}%` }}
-      />
-      <div
-        aria-hidden
-        className="absolute z-10 h-[1.6%] -translate-y-1/2 rounded-[50%] bg-black/40 blur-[5px]"
-        style={{ top: `${feetTop}%`, left: `${feetLeft}%`, width: `${feetWidth}%` }}
-      />
-    </>
+    <div
+      aria-hidden
+      className={cn("pointer-events-none absolute left-1/2 w-screen -translate-x-1/2", className)}
+    >
+      <svg className="h-full w-full" viewBox="0 0 1440 200" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="color-mix(in oklab, var(--sand) 50%, var(--cream))" />
+            {ending === "fade" && (
+              <stop offset="0.45" stopColor="color-mix(in oklab, var(--sand) 25%, var(--cream))" />
+            )}
+            <stop
+              offset="1"
+              stopColor={ending === "fade" ? SURFACE.creamSoft : SURFACE.blushApproach}
+              stopOpacity={ending === "fade" ? 0 : 1}
+            />
+          </linearGradient>
+        </defs>
+        <path d={`${crest} L1440 200 L0 200 Z`} fill={`url(#${fillId})`} />
+        <path
+          d={crest}
+          fill="none"
+          stroke="var(--gold)"
+          strokeOpacity={0.45}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </div>
   );
 }
 
@@ -1221,13 +1545,13 @@ function ProgrammeColumn({
           /* Base styles colour every <p> secondary grey, which vanished on the
              dark panel, so the panel colour has to reach the paragraphs. */
           dark
-            ? "border-l-4 border-l-[var(--gold)] text-background [&_p]:text-background/90 shadow-[0_30px_80px_color-mix(in_oklch,var(--charcoal)_22%,transparent)]"
-            : "border-r-4 border-r-foreground/25 text-foreground [&_p]:text-foreground shadow-[0_30px_80px_color-mix(in_oklch,var(--gold)_24%,transparent)]",
+            ? "border-l-4 border-l-[var(--gold)] text-background [&_p]:text-background/90 shadow-[0_30px_80px_color-mix(in_oklab,var(--charcoal)_22%,transparent)]"
+            : "border-r-4 border-r-foreground/25 text-foreground [&_p]:text-foreground shadow-[0_30px_80px_color-mix(in_oklab,var(--gold)_24%,transparent)]",
         )}
         style={{
           background: dark
             ? "var(--foreground)"
-            : "color-mix(in oklch, var(--gold) 88%, var(--foreground))",
+            : "color-mix(in oklab, var(--gold) 88%, var(--foreground))",
         }}
       >
         <div className="grid flex-1 [grid-template-areas:'stack']">
@@ -1304,7 +1628,7 @@ function HowISupportSection() {
       surface="cream"
       pad="none"
       className="relative overflow-hidden section-pad-top-major section-pad-bottom-major"
-      style={{ background: "color-mix(in oklch, var(--cream) 55%, var(--background))" }}
+      style={{ background: "color-mix(in oklab, var(--cream) 55%, var(--background))" }}
     >
       <Container className="relative z-10">
         <Reveal variant="fade-in" duration="slow">
@@ -1323,7 +1647,7 @@ function HowISupportSection() {
             trajectory to reflect their true capability — without stepping away from roles they have
             invested years building.
           </p>
-          <p className="mt-6 max-w-4xl type-lead text-foreground">
+          <p className="mt-6 max-w-3xl type-body text-foreground">
             My approach integrates coaching with{" "}
             <em className="not-italic font-normal text-gold-ink">
               evidence-based gender insight, strengths science,
@@ -1340,7 +1664,7 @@ function HowISupportSection() {
               delay={60 + i * 40}
               variant="fade-up"
               duration="fast"
-              className="flex items-baseline gap-4 border-t border-[color-mix(in_oklch,var(--gold)_28%,transparent)] py-4"
+              className="flex items-baseline gap-4 border-t border-[color-mix(in_oklab,var(--gold)_28%,transparent)] py-4"
             >
               <span
                 aria-hidden
@@ -1354,7 +1678,8 @@ function HowISupportSection() {
         </ul>
 
         {/* Two programmes flanking the centre portrait */}
-        <div className="relative mt-16 grid grid-cols-1 gap-14 lg:mt-24 lg:grid-cols-[1fr_13rem_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:gap-y-0 xl:grid-cols-[1fr_15rem_1fr] xl:gap-x-8">
+        <div
+          className="relative mt-16 grid grid-cols-1 gap-14 lg:mt-24 lg:grid-cols-[1fr_13rem_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:gap-y-0 xl:grid-cols-[1fr_15rem_1fr] xl:gap-x-8">
           <ProgrammeColumn
             className="lg:col-start-1 lg:row-start-1"
             tone="dark"
@@ -1397,9 +1722,8 @@ function HowISupportSection() {
               cannot stretch the card rows; it stands on the grid's floor and its
               empty upper canvas rises into the space above. pointer-events-none
               keeps that canvas from blocking anything it overlaps. */}
-          <div className="pointer-events-none relative z-30 order-first -mt-24 flex justify-center sm:-mt-32 lg:absolute lg:inset-x-0 lg:bottom-0 lg:order-none lg:mt-0">
+          <div className="pointer-events-none relative z-10 order-first -mt-24 flex justify-center sm:-mt-32 lg:absolute lg:inset-x-0 lg:bottom-0 lg:order-none lg:mt-0">
             <Reveal variant="scale" duration="slow" className="relative">
-              <PortraitFloor feetTop={96} feetLeft={37} feetWidth={31} />
               <img
                 src={programmePortrait}
                 alt="Amna Imran"
@@ -1408,7 +1732,16 @@ function HowISupportSection() {
                 className="relative z-10 h-[520px] w-auto max-w-none select-none object-contain object-bottom sm:h-[640px] lg:-mb-4 lg:h-[960px] xl:h-[1060px]"
               />
             </Reveal>
+            <PortraitHill
+              ending="fade"
+              className="top-[calc(100%-3rem)] z-20 h-28 sm:top-[calc(100%-3.75rem)] sm:h-36 lg:hidden"
+            />
           </div>
+          {/* Above the portrait, below the cards and their buttons (z-20). */}
+          <PortraitHill
+            ending="section"
+            className="top-[calc(100%-4.5rem)] z-[15] hidden h-[calc(4.5rem+var(--space-section-major))] lg:block xl:top-[calc(100%-5rem)] xl:h-[calc(5rem+var(--space-section-major))]"
+          />
 
           <ProgrammeColumn
             className="lg:col-start-3 lg:row-start-1"
@@ -1464,7 +1797,7 @@ function HowISupportSection() {
 
 /* ---------------- WHY MY APPROACH IS DIFFERENT ---------------- */
 
-const WHY_SURFACE = "color-mix(in oklch, var(--blush-subtle) 58%, var(--warm-cream))";
+const WHY_SURFACE = "var(--blush-subtle)";
 
 /**
  * A gold line that draws down through the numbered stages as the reader
@@ -1475,11 +1808,9 @@ const WHY_SURFACE = "color-mix(in oklch, var(--blush-subtle) 58%, var(--warm-cre
 function StoryRail({
   children,
   className,
-  centered = false,
 }: {
   children: ReactNode;
   className?: string;
-  centered?: boolean;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -1533,10 +1864,7 @@ function StoryRail({
       <div
         aria-hidden
         data-rail-track
-        className={cn(
-          "pointer-events-none absolute w-px -translate-x-1/2 bg-[color-mix(in_oklch,var(--gold)_24%,transparent)]",
-          centered ? "left-1/2" : "left-6 md:left-7",
-        )}
+        className="pointer-events-none absolute left-6 w-px -translate-x-1/2 bg-[color-mix(in_oklab,var(--gold)_24%,transparent)] md:left-7"
       >
         <div
           data-rail-fill
@@ -1565,7 +1893,7 @@ function StoryStage({
       <div className="relative z-10 flex justify-center">
         <span
           data-rail-node
-          className="grid h-12 w-12 place-items-center rounded-full border border-[color-mix(in_oklch,var(--gold)_45%,transparent)] bg-[var(--why-surface)] font-serif text-[1.15rem] text-gold-deep transition-colors duration-700 data-active:border-[var(--gold-deep)] data-active:bg-[var(--gold-deep)] data-active:text-background md:h-14 md:w-14 md:text-[1.35rem]"
+          className="grid h-12 w-12 place-items-center rounded-full border border-[color-mix(in_oklab,var(--gold)_45%,transparent)] bg-[var(--why-surface)] font-serif text-[1.15rem] text-gold-deep transition-colors duration-700 data-active:border-[var(--gold-deep)] data-active:bg-[var(--gold-deep)] data-active:text-background md:h-14 md:w-14 md:text-[1.35rem]"
         >
           {index}
         </span>
@@ -1597,9 +1925,6 @@ const WHY_OFFERS = [
   },
 ];
 
-const WHY_ARCH_BACKGROUND =
-  "linear-gradient(to bottom, color-mix(in oklch, var(--blush) 48%, transparent), color-mix(in oklch, var(--blush) 14%, transparent))";
-
 function WhyVsHeader({ a, b }: { a: string; b: string }) {
   return (
     <span className="flex flex-wrap items-baseline gap-x-3">
@@ -1625,163 +1950,7 @@ function VariantLabel({ name, note }: { name: string; note: string }) {
   );
 }
 
-/** The section as approved before the latest round of client feedback. */
 function WhyDifferentSection() {
-  const principles = COMPARISON.map((c) => ({
-    label: c.a,
-    meta: `Not ${c.b}`,
-    detail: c.d,
-  }));
-
-  return (
-    <Section
-      as="section"
-      surface="blush"
-      pad="none"
-      className="relative overflow-hidden section-pad-top-major section-pad-bottom-major"
-      style={{ background: WHY_SURFACE, ["--why-surface" as string]: WHY_SURFACE }}
-    >
-      <Container className="relative">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-10">
-          <div className="relative z-20 lg:col-span-6 lg:pt-16">
-            <Reveal variant="fade-up">
-              <h2 className="type-display font-light">
-                Why My Approach
-                <br />
-                <em className="type-display-accent text-gold-warm">Is Different</em>
-              </h2>
-            </Reveal>
-
-            <Reveal delay={80} variant="fade-up">
-              <p className="mt-8 max-w-xl type-body text-copy md:border-l md:border-[color-mix(in_oklch,var(--gold)_38%,transparent)] md:pl-8">
-                Most coaching focuses on personal development in isolation — confidence, mindset, or
-                communication skills. While these matter, they do not fully explain why highly capable
-                women often struggle to translate performance into progression.
-              </p>
-            </Reveal>
-          </div>
-
-          {/* The arch, floor and shadow are percentages of the image itself,
-              because the cut-out has a lot of empty canvas and they have to
-              track her figure, not the column. */}
-          <div className="relative -mt-20 flex justify-center sm:-mt-28 lg:col-span-6 lg:-mt-16 lg:justify-end lg:pr-6 xl:-mt-40 xl:pr-12">
-            <Reveal variant="scale" duration="slow" className="relative">
-              <div
-                aria-hidden
-                className="absolute bottom-[5%] left-[16%] right-[14%] top-[16%] rounded-t-[999px]"
-                style={{ background: WHY_ARCH_BACKGROUND }}
-              />
-              <PortraitFloor feetTop={94.5} feetLeft={40} feetWidth={32} />
-              <img
-                src={approachPortrait}
-                alt="Amna Imran"
-                draggable={false}
-                loading="lazy"
-                className="relative z-10 h-[400px] w-auto max-w-none select-none object-contain object-bottom sm:h-[480px] md:h-[540px] lg:h-[640px] xl:h-[720px]"
-              />
-            </Reveal>
-          </div>
-        </div>
-
-        <StoryRail className="mt-16 md:mt-20">
-          <StoryStage index="01" title="What I bring">
-            <div className="mt-8 grid gap-10 md:grid-cols-3 md:gap-8">
-              {WHY_OFFERS.map((offer, i) => (
-                <Reveal key={offer.title} delay={60 + i * 70} variant="fade-up">
-                  <div
-                    className={
-                      i > 0
-                        ? "md:border-l md:border-[color-mix(in_oklch,var(--gold)_28%,transparent)] md:pl-8"
-                        : ""
-                    }
-                  >
-                    <h4 className="font-serif text-[length:var(--text-heading-3)] leading-snug text-foreground">
-                      {offer.title}
-                    </h4>
-                    <p className="mt-4 type-body text-copy">{offer.body}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </StoryStage>
-
-          <StoryStage index="02" title="How I work" className="mt-20 md:mt-24">
-            <Reveal variant="fade-up">
-              <p className="mt-5 max-w-2xl type-lead text-foreground">
-                Five principles separate this from generic career advice. Select one to see what it
-                means in practice.
-              </p>
-            </Reveal>
-
-            <Reveal delay={80} variant="fade-up" className="mt-10">
-              <SelectablePanel
-                label="Principles behind my approach"
-                variant="label"
-                items={principles}
-                listClassName="lg:pr-6"
-                panelClassName="lg:border-l lg:border-[color-mix(in_oklch,var(--gold)_30%,transparent)] lg:pl-10"
-                onSelect={(index) =>
-                  track("methodology_principle_selected", {
-                    section: "why_my_approach_is_different",
-                    principle: COMPARISON[index]?.a,
-                    position: index + 1,
-                  })
-                }
-              />
-            </Reveal>
-
-            <Reveal delay={120} variant="fade-up">
-              <Link to="/work-with-me" className="cta-secondary mt-10">
-                See how we would work together <span aria-hidden className="cta-arrow">→</span>
-              </Link>
-            </Reveal>
-          </StoryStage>
-
-          <StoryStage index="03" title="Where it lands" className="mt-20 md:mt-24">
-            <Reveal variant="fade-up" delay={80}>
-              <p className="mt-6 max-w-3xl font-serif font-light text-[length:var(--text-heading-2)] leading-[1.4] text-foreground">
-                My work sits at the intersection of{" "}
-                <em className="type-display-accent text-gold-warm">Individual capability</em> and{" "}
-                <em className="type-display-accent text-gold-warm">Organizational reality.</em>
-              </p>
-            </Reveal>
-          </StoryStage>
-        </StoryRail>
-
-        <Reveal variant="fade-in" duration="slow" className="relative z-20">
-          <div aria-hidden className="mx-auto mt-10 flex flex-col items-center md:mt-14">
-            <span className="block h-14 w-px bg-gradient-to-b from-transparent via-[color-mix(in_oklch,var(--gold)_50%,transparent)] to-[color-mix(in_oklch,var(--gold)_50%,transparent)] md:h-20" />
-            <span className="block h-1.5 w-1.5 rounded-full bg-[var(--gold-deep)]" />
-          </div>
-        </Reveal>
-
-        <div className="relative z-20 mt-6 flex justify-center md:mt-8">
-          <Reveal variant="fade-in" duration="slow">
-            <SectionQuote
-              sub={
-                <>
-                  You need a strategy that works
-                  <br />
-                  in the environment you&apos;re operating in.
-                </>
-              }
-            >
-              <em className="type-display-accent not-italic italic text-gold-warm">
-                You don&apos;t need to change who you are.
-              </em>
-            </SectionQuote>
-          </Reveal>
-        </div>
-      </Container>
-    </Section>
-  );
-}
-
-/**
- * Variant A: quote beside the portrait, intersection line under the heading,
- * 03 removed, principles as bordered tiles.
- */
-function WhyDifferentVariantA() {
   const offers = WHY_OFFERS;
 
   // The "Vs" pairs become the selectable principles: label is what I do,
@@ -1793,7 +1962,7 @@ function WhyDifferentVariantA() {
       <>
         <span
           aria-hidden
-          className="pointer-events-none absolute right-8 top-4 hidden select-none font-serif text-[5.5rem] leading-none text-[color-mix(in_oklch,var(--gold)_16%,transparent)] lg:block"
+          className="pointer-events-none absolute right-8 top-4 hidden select-none font-serif text-[5.5rem] leading-none text-[color-mix(in_oklab,var(--gold)_16%,transparent)] lg:block"
         >
           {String(i + 1).padStart(2, "0")}
         </span>
@@ -1813,7 +1982,7 @@ function WhyDifferentVariantA() {
       <Container className="relative">
         <StoryRail>
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-          <div className="relative z-20 lg:col-span-7">
+          <div className="relative z-20 lg:col-span-7 lg:row-start-1">
             <Reveal variant="fade-up">
               <h2 className="type-display font-light">
                 Why My Approach
@@ -1831,7 +2000,7 @@ function WhyDifferentVariantA() {
             </Reveal>
 
             <Reveal delay={120} variant="fade-up">
-              <p className="mt-8 max-w-xl type-body text-copy md:border-l md:border-[color-mix(in_oklch,var(--gold)_38%,transparent)] md:pl-8">
+              <p className="mt-8 max-w-xl type-body text-copy md:border-l md:border-[color-mix(in_oklab,var(--gold)_38%,transparent)] md:pl-8">
                 Most coaching focuses on personal development in isolation — confidence, mindset, or
                 communication skills. While these matter, they do not fully explain why highly capable
                 women often struggle to translate performance into progression.
@@ -1840,14 +2009,14 @@ function WhyDifferentVariantA() {
 
             {/* 01 — the three disciplines behind the work */}
             <StoryStage index="01" title="What I bring" className="mt-14 md:mt-16">
-              <div className="mt-6 grid gap-6 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+              <div className="mt-6 grid gap-6">
                 {offers.map((offer, i) => (
                   <Reveal key={offer.title} delay={60 + i * 70} variant="fade-up">
-                    <div className="border-t border-[color-mix(in_oklch,var(--gold)_35%,transparent)] pt-5">
+                    <div className="border-t border-[color-mix(in_oklab,var(--gold)_35%,transparent)] pt-5 sm:grid sm:grid-cols-[13rem_1fr] sm:gap-x-8">
                       <h4 className="font-serif text-[length:var(--text-heading-3)] leading-snug text-foreground">
                         {offer.title}
                       </h4>
-                      <p className="mt-3 text-[length:var(--text-small)] font-light leading-[1.65] text-copy">
+                      <p className="mt-3 type-body text-copy sm:mt-0">
                         {offer.body}
                       </p>
                     </div>
@@ -1857,66 +2026,48 @@ function WhyDifferentVariantA() {
             </StoryStage>
           </div>
 
-          {/* Portrait with the closing quote beside her. The cut-out carries
-              wide transparent margins, so --ph drives both the image height
-              and negative margins that trim that empty canvas, leaving the
-              quote room beside the figure itself. The arch, floor and shadow
-              are percentages of the image box, so they track her at every
-              size. */}
-          <div className="relative flex flex-col items-center gap-8 lg:col-span-5 lg:-mt-24 xl:-mt-32 xl:flex-row xl:items-end xl:justify-end xl:gap-10">
-            <Reveal
-              variant="fade-up"
-              duration="slow"
-              delay={200}
-              className="relative z-20 order-2 max-w-[22rem] text-center xl:order-1 xl:mb-24 xl:flex-1 xl:text-right"
+          {/* Hip-length portrait filling a full-column arch. The cut-out is
+              sized and offset in units of the arch's own width, so the crop is
+              identical at every screen size. */}
+          <Reveal
+            variant="fade-up"
+            duration="slow"
+            className="mx-auto w-full max-w-[20rem] sm:max-w-[24rem] lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:max-w-none lg:self-end"
+          >
+            <div
+              className="relative aspect-[100/182] overflow-hidden rounded-t-full border-b border-[var(--gold)] [container-type:inline-size]"
+              style={{
+                background:
+                  "linear-gradient(to bottom, color-mix(in oklab, var(--sand) 62%, var(--cream)), color-mix(in oklab, var(--sand) 38%, var(--cream)))",
+              }}
             >
-              <figure>
-                <span
-                  aria-hidden
-                  className="block font-serif text-[3.5rem] leading-[0.6] text-[color-mix(in_oklch,var(--gold)_60%,transparent)]"
-                >
-                  &ldquo;
-                </span>
-                <blockquote className="mt-3 font-serif font-light text-[clamp(1.2rem,0.9vw+0.85rem,1.6rem)] leading-[1.25] text-foreground">
-                  <em className="type-display-accent block text-gold-warm">
-                    You don&apos;t need to change who you are.
-                  </em>
-                  <span className="mt-4 block text-[length:var(--text-lead)] leading-[1.45]">
-                    You need a strategy that works in the environment you&apos;re operating in.
-                  </span>
-                </blockquote>
-                <div
-                  aria-hidden
-                  className="mx-auto mt-6 h-px w-16 bg-[var(--gold)] xl:ml-auto xl:mr-0"
-                />
-              </figure>
-            </Reveal>
-
-            <div className="order-1 -mt-24 shrink-0 [--ph:440px] sm:-mt-32 sm:[--ph:520px] lg:mt-0 lg:[--ph:720px] xl:order-2 xl:[--ph:860px]">
-              <Reveal
-                variant="scale"
-                duration="slow"
-                className="relative ml-[calc(var(--ph)*-0.18)] mr-[calc(var(--ph)*-0.2)]"
-              >
-                <div
-                  aria-hidden
-                  className="absolute bottom-[5%] left-[24%] right-[27%] top-[16%] rounded-t-[999px]"
-                  style={{
-                    background:
-                      "linear-gradient(to bottom, color-mix(in oklch, var(--blush) 48%, transparent), color-mix(in oklch, var(--blush) 14%, transparent))",
-                  }}
-                />
-                <PortraitFloor feetTop={94.5} feetLeft={40} feetWidth={32} />
-                <img
-                  src={approachPortrait}
-                  alt="Amna Imran"
-                  draggable={false}
-                  loading="lazy"
-                  className="relative z-10 h-[var(--ph)] w-auto max-w-none select-none object-contain object-bottom"
-                />
-              </Reveal>
+              <img
+                src={approachPortrait}
+                alt="Amna Imran"
+                draggable={false}
+                loading="lazy"
+                className="absolute left-[-67cqw] top-[-73cqw] h-auto w-[240cqw] max-w-none select-none"
+              />
             </div>
-          </div>
+          </Reveal>
+
+          <Reveal
+            variant="fade-up"
+            duration="slow"
+            delay={120}
+            className="relative z-20 pl-[4.25rem] md:pl-[5.5rem] lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:pb-10 lg:pt-4 lg:text-right"
+          >
+            <blockquote className="quote-voice-large font-serif font-light text-[length:var(--text-heading-3)] leading-[1.3] text-foreground lg:text-[1.65rem]">
+              <span className={QUOTE_MARK}>&ldquo;</span>
+              <em className="type-display-accent text-gold-warm">
+                You don&apos;t need to change who you are.
+              </em>
+              <span className="mt-4 block text-balance leading-[1.45]">
+                You need a strategy that works in the environment you&apos;re operating in.
+                <span className={QUOTE_MARK}>&rdquo;</span>
+              </span>
+            </blockquote>
+          </Reveal>
         </div>
 
         {/* 02 — the principles, one description at a time */}
@@ -1935,10 +2086,10 @@ function WhyDifferentVariantA() {
               items={principles}
               className="principles"
               listClassName="lg:pr-2"
-              panelClassName="relative lg:self-start lg:border lg:border-t-2 lg:border-[color-mix(in_oklch,var(--gold)_26%,transparent)] lg:border-t-[color:var(--gold-deep)] lg:bg-[color-mix(in_oklch,var(--offwhite)_80%,transparent)] lg:p-10 lg:pr-28 lg:shadow-[0_24px_60px_color-mix(in_oklch,var(--charcoal)_8%,transparent)]"
+              panelClassName="relative lg:self-start lg:border lg:border-t-2 lg:border-[color-mix(in_oklab,var(--gold)_26%,transparent)] lg:border-t-[color:var(--gold-deep)] lg:bg-[color-mix(in_oklab,var(--offwhite)_80%,transparent)] lg:p-10 lg:pr-28 lg:shadow-[0_24px_60px_color-mix(in_oklab,var(--charcoal)_8%,transparent)]"
               onSelect={(index) =>
                 track("methodology_principle_selected", {
-                  section: "why_my_approach_variant_a",
+                  section: "why_my_approach",
                   principle: COMPARISON[index]?.a,
                   position: index + 1,
                 })
@@ -1953,231 +2104,6 @@ function WhyDifferentVariantA() {
           </Reveal>
         </StoryStage>
         </StoryRail>
-      </Container>
-    </Section>
-  );
-}
-
-/** Centred numbered heading used as a rail node in Variant B. */
-function CentredStageHead({ index, title }: { index: string; title: string }) {
-  return (
-    <div className="relative z-10 flex flex-col items-center text-center">
-      <span
-        data-rail-node
-        className="grid h-14 w-14 place-items-center rounded-full border border-[color-mix(in_oklch,var(--gold)_45%,transparent)] bg-[var(--why-surface)] font-serif text-[1.35rem] text-gold-deep transition-colors duration-700 data-active:border-[var(--gold-deep)] data-active:bg-[var(--gold-deep)] data-active:text-background"
-      >
-        {index}
-      </span>
-      <Reveal variant="fade-up" duration="slow">
-        <h3 className="mt-5 font-serif font-light text-[length:var(--text-heading-1)] leading-[1.1] tracking-[-0.02em] text-foreground">
-          {title}
-        </h3>
-      </Reveal>
-    </div>
-  );
-}
-
-/** Small dot a centred rail starts from. */
-function RailStart() {
-  return (
-    <span
-      data-rail-node
-      aria-hidden
-      className="relative z-10 mx-auto block h-2 w-2 rounded-full bg-[color-mix(in_oklch,var(--gold)_55%,transparent)] transition-colors duration-700 data-active:bg-[var(--gold-deep)]"
-    />
-  );
-}
-
-/**
- * Variant B: centred editorial layout. The quote is a card resting on the
- * portrait's arch, the disciplines are cards, the principles are pill tabs
- * above one detail card, and a scroll-drawn line joins intro → 01 → 02.
- */
-function WhyDifferentVariantB() {
-  const [active, setActive] = useState(0);
-  const tabs = useSelectableList(COMPARISON.length, {
-    orientation: "horizontal",
-    value: active,
-    onValueChange: setActive,
-    onSelect: (index) =>
-      track("methodology_principle_selected", {
-        section: "why_my_approach_variant_b",
-        principle: COMPARISON[index]?.a,
-        position: index + 1,
-      }),
-  });
-  const panelState = usePanelTransition(active);
-  const current = COMPARISON[active];
-
-  return (
-    <Section
-      as="section"
-      surface="blush"
-      pad="none"
-      className="relative overflow-hidden section-pad-top-major section-pad-bottom-major"
-      style={{ background: WHY_SURFACE, ["--why-surface" as string]: WHY_SURFACE }}
-    >
-      <Container className="relative">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-10">
-          <div className="relative z-20 lg:col-span-6">
-            <Reveal variant="fade-up">
-              <h2 className="type-display font-light">
-                Why My Approach
-                <br />
-                <em className="type-display-accent text-gold-warm">Is Different</em>
-              </h2>
-            </Reveal>
-            <Reveal delay={60} variant="fade-up">
-              <p className="mt-6 max-w-xl font-serif font-light text-[length:var(--text-heading-3)] leading-[1.45] text-foreground">
-                My work sits at the intersection of{" "}
-                <em className="type-display-accent text-gold-warm">Individual capability</em> and{" "}
-                <em className="type-display-accent text-gold-warm">Organizational reality.</em>
-              </p>
-            </Reveal>
-            <Reveal delay={120} variant="fade-up">
-              <p className="mt-8 max-w-xl type-body text-copy md:border-l md:border-[color-mix(in_oklch,var(--gold)_38%,transparent)] md:pl-8">
-                Most coaching focuses on personal development in isolation — confidence, mindset, or
-                communication skills. While these matter, they do not fully explain why highly capable
-                women often struggle to translate performance into progression.
-              </p>
-            </Reveal>
-          </div>
-
-          <div className="relative -mt-20 flex flex-col items-center sm:-mt-28 lg:col-span-6 lg:-mt-24 lg:items-end">
-            <Reveal variant="scale" duration="slow" className="relative">
-              <div
-                aria-hidden
-                className="absolute bottom-[5%] left-[16%] right-[14%] top-[16%] rounded-t-[999px]"
-                style={{ background: WHY_ARCH_BACKGROUND }}
-              />
-              <PortraitFloor feetTop={94.5} feetLeft={40} feetWidth={32} />
-              <img
-                src={approachPortrait}
-                alt="Amna Imran"
-                draggable={false}
-                loading="lazy"
-                className="relative z-10 h-[400px] w-auto max-w-none select-none object-contain object-bottom sm:h-[480px] md:h-[540px] lg:h-[680px] xl:h-[760px]"
-              />
-            </Reveal>
-
-            {/* Rests on the lower-left of the arch on desktop, so the quote reads
-                as hers; stacks under the portrait on smaller screens. */}
-            <Reveal
-              variant="fade-up"
-              duration="slow"
-              delay={240}
-              className="relative z-20 mt-6 w-full max-w-sm lg:absolute lg:bottom-[10%] lg:-left-6 lg:mt-0 lg:w-[14rem] xl:-left-8 xl:w-[15.5rem]"
-            >
-              <figure className="border border-t-2 border-[color-mix(in_oklch,var(--gold)_26%,transparent)] border-t-[color:var(--gold-deep)] bg-[var(--offwhite)] p-7 shadow-[0_24px_60px_color-mix(in_oklch,var(--charcoal)_10%,transparent)]">
-                <span
-                  aria-hidden
-                  className="block font-serif text-[3rem] leading-[0.6] text-[color-mix(in_oklch,var(--gold)_60%,transparent)]"
-                >
-                  &ldquo;
-                </span>
-                <blockquote className="mt-3 font-serif font-light text-[clamp(1.15rem,0.7vw+0.9rem,1.45rem)] leading-[1.25] text-foreground">
-                  <em className="type-display-accent block text-gold-warm">
-                    You don&apos;t need to change who you are.
-                  </em>
-                  <span className="mt-4 block text-[length:var(--text-body)] leading-[1.5]">
-                    You need a strategy that works in the environment you&apos;re operating in.
-                  </span>
-                </blockquote>
-              </figure>
-            </Reveal>
-          </div>
-        </div>
-
-        {/* intro → 01 */}
-        <StoryRail centered className="mt-16 md:mt-20">
-          <RailStart />
-          <div className="h-16 md:h-20" />
-          <CentredStageHead index="01" title="What I bring" />
-        </StoryRail>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {WHY_OFFERS.map((offer, i) => (
-            <Reveal key={offer.title} delay={60 + i * 90} variant="fade-up" duration="slow">
-              <div className="group relative h-full border border-[color-mix(in_oklch,var(--gold)_26%,transparent)] bg-[color-mix(in_oklch,var(--offwhite)_55%,transparent)] p-7 transition-[transform,box-shadow,border-color] duration-500 hover:-translate-y-1 hover:border-[color-mix(in_oklch,var(--gold)_60%,transparent)] hover:shadow-[0_18px_40px_color-mix(in_oklch,var(--charcoal)_8%,transparent)] md:p-8">
-                <span
-                  aria-hidden
-                  className="absolute left-0 top-7 h-8 w-[3px] bg-[var(--gold)] transition-[height] duration-500 group-hover:h-12"
-                />
-                <h4 className="font-serif text-[length:var(--text-heading-3)] leading-snug text-foreground">
-                  {offer.title}
-                </h4>
-                <p className="mt-4 text-[length:var(--text-small)] font-light leading-[1.65] text-copy">
-                  {offer.body}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        {/* 01 → 02 */}
-        <StoryRail centered className="mt-14 md:mt-16">
-          <RailStart />
-          <div className="h-16 md:h-20" />
-          <CentredStageHead index="02" title="How I work" />
-        </StoryRail>
-
-        <Reveal variant="fade-up">
-          <p className="mx-auto mt-5 max-w-2xl text-center type-lead text-foreground">
-            Five principles separate this from generic career advice. Select one to see what it
-            means in practice.
-          </p>
-        </Reveal>
-
-        <Reveal delay={80} variant="fade-up">
-          <div
-            {...tabs.listProps}
-            aria-label="Principles behind my approach"
-            className="mt-10 flex flex-wrap justify-center gap-3"
-          >
-            {COMPARISON.map((c, i) => (
-              <button
-                key={c.a}
-                {...tabs.getItemProps(i)}
-                className="group inline-flex cursor-pointer items-center gap-3 rounded-full border border-[color-mix(in_oklch,var(--gold)_40%,transparent)] bg-[color-mix(in_oklch,var(--offwhite)_55%,transparent)] py-2 pl-5 pr-2 font-serif text-[length:var(--text-lead)] text-foreground transition-[background-color,border-color,color,box-shadow] duration-500 hover:border-[var(--gold-deep)] hover:shadow-[0_10px_24px_color-mix(in_oklch,var(--charcoal)_8%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-deep)] data-[active=true]:border-[var(--gold-deep)] data-[active=true]:bg-[var(--gold-deep)] data-[active=true]:text-background"
-              >
-                {c.a}
-                <span
-                  aria-hidden
-                  className="grid h-8 w-8 place-items-center rounded-full border border-current font-sans text-base leading-none transition-transform duration-500 group-hover:translate-x-0.5 group-data-[active=true]:rotate-90"
-                >
-                  →
-                </span>
-              </button>
-            ))}
-          </div>
-        </Reveal>
-
-        <div
-          {...tabs.panelProps}
-          data-state={panelState}
-          className="selectable-panel relative mx-auto mt-10 max-w-3xl border border-t-2 border-[color-mix(in_oklch,var(--gold)_26%,transparent)] border-t-[color:var(--gold-deep)] bg-[color-mix(in_oklch,var(--offwhite)_80%,transparent)] p-8 pr-10 shadow-[0_24px_60px_color-mix(in_oklch,var(--charcoal)_8%,transparent)] md:p-12 md:pr-32"
-        >
-          <span
-            aria-hidden
-            className="pointer-events-none absolute right-8 top-5 hidden select-none font-serif text-[6rem] leading-none text-[color-mix(in_oklch,var(--gold)_16%,transparent)] md:block"
-          >
-            {String(active + 1).padStart(2, "0")}
-          </span>
-          {current && (
-            <>
-              <p className="eyebrow mb-5">
-                <WhyVsHeader a={current.a} b={current.b} />
-              </p>
-              <div className="type-body-emphasis">{current.d}</div>
-            </>
-          )}
-        </div>
-
-        <Reveal delay={120} variant="fade-up" className="mt-10 flex justify-center">
-          <Link to="/work-with-me" className="cta-secondary">
-            See how we would work together <span aria-hidden className="cta-arrow">→</span>
-          </Link>
-        </Reveal>
       </Container>
     </Section>
   );
@@ -2213,7 +2139,7 @@ function PathwayCard({
         "pathway-card group relative flex h-full flex-col p-8 transition-[transform,box-shadow,border-color] duration-[var(--motion-interaction)] ease-[var(--ease-out-soft)] hover:-translate-y-1.5 md:p-10",
         dark
           ? "pathway-card-dark bg-foreground text-background"
-          : "border border-[color-mix(in_oklch,var(--gold)_20%,transparent)] bg-[color-mix(in_oklch,var(--background)_72%,transparent)] hover:border-[color-mix(in_oklch,var(--gold)_45%,transparent)]",
+          : "border border-[color-mix(in_oklab,var(--gold)_20%,transparent)] bg-[color-mix(in_oklab,var(--background)_72%,transparent)] hover:border-[color-mix(in_oklab,var(--gold)_45%,transparent)]",
       )}
     >
       <span
@@ -2237,7 +2163,7 @@ function PathwayCard({
       <div
         className={cn(
           "relative z-10 my-7 h-px w-full",
-          dark ? "bg-background/15" : "bg-[color-mix(in_oklch,var(--gold)_30%,transparent)]",
+          dark ? "bg-background/15" : "bg-[color-mix(in_oklab,var(--gold)_30%,transparent)]",
         )}
       />
 
@@ -2283,14 +2209,14 @@ function TwoPathwaysSection() {
       surface="warm"
       pad="none"
       className="relative overflow-hidden section-pad-top-major section-pad-bottom-major"
-      style={{ background: "color-mix(in oklch, var(--warm-cream) 88%, var(--cream))" }}
+      style={{ background: "color-mix(in oklab, var(--warm-cream) 88%, var(--cream))" }}
     >
       <div
         aria-hidden
         className="pointer-events-none absolute -left-24 top-1/3 h-[420px] w-[420px]"
       >
         <ParallaxLayer speed={0.18} className="h-full w-full">
-          <div className="h-full w-full rounded-full border border-[color-mix(in_oklch,var(--gold)_14%,transparent)]" />
+          <div className="h-full w-full rounded-full border border-[color-mix(in_oklab,var(--gold)_14%,transparent)]" />
         </ParallaxLayer>
       </div>
       <div
@@ -2298,7 +2224,7 @@ function TwoPathwaysSection() {
         className="pointer-events-none absolute -right-32 -bottom-20 h-[380px] w-[380px]"
       >
         <ParallaxLayer speed={0.1} className="h-full w-full">
-          <div className="h-full w-full rounded-full border border-[color-mix(in_oklch,var(--blush)_25%,transparent)]" />
+          <div className="h-full w-full rounded-full border border-[color-mix(in_oklab,var(--blush)_25%,transparent)]" />
         </ParallaxLayer>
       </div>
 
@@ -2318,11 +2244,11 @@ function TwoPathwaysSection() {
         <div className="relative mt-[60px]">
           <div
             aria-hidden
-            className="absolute -top-8 left-0 hidden h-px w-full bg-[color-mix(in_oklch,var(--gold)_28%,transparent)] lg:block"
+            className="absolute -top-8 left-0 hidden h-px w-full bg-[color-mix(in_oklab,var(--gold)_28%,transparent)] lg:block"
           />
           <div
             aria-hidden
-            className="absolute -top-8 left-1/2 hidden h-8 w-px -translate-x-1/2 bg-[color-mix(in_oklch,var(--gold)_28%,transparent)] lg:block"
+            className="absolute -top-8 left-1/2 hidden h-8 w-px -translate-x-1/2 bg-[color-mix(in_oklab,var(--gold)_28%,transparent)] lg:block"
           />
 
           <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-2 lg:gap-10">
@@ -2334,6 +2260,7 @@ function TwoPathwaysSection() {
                 programmes={[
                   "ELEVATE™ Strategic Advancement Program",
                   "Lead & Thrive Through Motherhood™",
+                  "1:1 Coaching",
                 ]}
                 cta="Book a Strategic Clarity Call"
                 to="/contact"
@@ -2363,26 +2290,10 @@ function TwoPathwaysSection() {
   );
 }
 
-/* ---------------- FOUNDER · CTA · FOOTER (client review options) ---------------- */
-
-const CLOSING_NAV = [
-  ["/work-with-me", "Work With Me"],
-  ["/organizations", "Organizations"],
-  ["/about", "About"],
-  ["/insights", "Insights"],
-  ["/contact", "Contact"],
-] as const;
-
-const CLOSING_CREDENTIALS = [
-  { logo: icfLogo, label: "ICF ACC Certified", wide: false },
-  { logo: gallupLogo, label: "Gallup Certified CliftonStrengths Coach", wide: false },
-  { logo: cdpLogo, label: "Certified Diversity Professional (CDP®)", wide: false },
-  { logo: inseadLogo, label: "Gender Specialist trained at INSEAD", wide: true },
-];
+/* ---------------- FOUNDER · CTA (the shared footer follows) ---------------- */
 
 const CLOSING_SURFACE = {
-  founder: "color-mix(in oklch, var(--cream) 55%, var(--background))",
-  footer: "var(--warm-cream)",
+  founder: "color-mix(in oklab, var(--cream) 55%, var(--background))",
 } as const;
 
 function FounderLeaningPortrait({ className }: { className?: string }) {
@@ -2419,117 +2330,7 @@ function ClosingCtaButtons({ className }: { className?: string }) {
   );
 }
 
-function ClosingFooterColumns({ dark = false }: { dark?: boolean }) {
-  const muted = dark ? "text-background/75" : "text-copy";
-  const link = dark
-    ? "text-background/80 hover:text-background"
-    : "text-copy hover:text-foreground";
-  return (
-    <div className="grid gap-12 md:grid-cols-12 md:gap-x-10">
-      <div className="md:col-span-5">
-        <Link to="/" aria-label="Amna Imran home" className="inline-flex items-center gap-3.5">
-          <img
-            src={logoMark}
-            alt=""
-            aria-hidden
-            className={cn("h-10 w-auto shrink-0", dark && "brightness-0 invert opacity-90")}
-            draggable={false}
-          />
-          <span>
-            <span
-              className={cn(
-                "block font-serif text-[1.6rem] leading-none tracking-[-0.01em]",
-                dark ? "text-background" : "text-foreground",
-              )}
-            >
-              Amna Imran
-            </span>
-            <span className={cn("eyebrow mt-2 block", dark ? "text-gold" : "text-copy-muted")}>
-              Coaching · Consulting
-            </span>
-          </span>
-        </Link>
-        <p className={cn("mt-6 max-w-sm text-[length:var(--text-small)] leading-[1.7]", muted)}>
-          Executive coaching and organizational consulting for high potential women navigating
-          advancement in complex environments.
-        </p>
-      </div>
-
-      <nav aria-label="Footer" className="md:col-span-3">
-        <p className={cn("eyebrow mb-5", dark ? "text-gold" : "text-copy-muted")}>Navigate</p>
-        <ul className="space-y-3">
-          {CLOSING_NAV.map(([to, label]) => (
-            <li key={to}>
-              <Link
-                to={to}
-                className={cn("text-[length:var(--text-small)] transition-colors", link)}
-              >
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <ul className="space-y-4 md:col-span-4">
-        {CLOSING_CREDENTIALS.map((c) => (
-          <li key={c.label} className="flex items-center gap-4">
-            <span
-              className={cn(
-                "flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full",
-                dark ? "bg-background" : "bg-background/70",
-              )}
-            >
-              <img
-                src={c.logo}
-                alt=""
-                aria-hidden
-                loading="lazy"
-                className={c.wide ? "h-10 w-auto max-w-none object-left" : "h-8 w-8 object-contain"}
-              />
-            </span>
-            <span className={cn("text-[length:var(--text-small)] leading-snug", muted)}>
-              {c.label}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ClosingLegal({ dark = false }: { dark?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "mt-14 flex flex-col gap-3 border-t pt-8 text-[length:var(--text-small)] sm:flex-row sm:items-center sm:justify-between",
-        dark
-          ? "border-background/15 text-background/70"
-          : "border-[color-mix(in_oklch,var(--foreground)_12%,transparent)] text-copy-muted",
-      )}
-    >
-      <div>© {new Date().getFullYear()} Amna Imran. All rights reserved.</div>
-      <div className={cn("eyebrow", dark ? "text-gold" : "text-foreground")}>
-        Strategy · Coaching · Advancement
-      </div>
-    </div>
-  );
-}
-
-function ClosingFooterLight({ background }: { background: string }) {
-  return (
-    <footer style={{ background }}>
-      <Container className="py-16 md:py-20">
-        <Reveal variant="fade-up" duration="slow">
-          <ClosingFooterColumns />
-          <ClosingLegal />
-        </Reveal>
-      </Container>
-    </footer>
-  );
-}
-
-/** Option 1 — the Figma layout as supplied, with the cushion cropped out of the photo. */
+/** The Figma layout as supplied, with the cushion cropped out of the photo. */
 function ClosingFigma() {
   return (
     <>
@@ -2571,163 +2372,6 @@ function ClosingFigma() {
           </Reveal>
         </Container>
       </section>
-
-      <ClosingFooterLight background={CLOSING_SURFACE.footer} />
     </>
-  );
-}
-
-/**
- * Option 2 — she leans on the dark band itself, and the call to action and the
- * footer share that one dark surface, so the close reads as a single piece.
- */
-function ClosingLeanOnBand() {
-  return (
-    <>
-      <section className="relative overflow-hidden" style={{ background: CLOSING_SURFACE.founder }}>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-40 top-10 h-[34rem] w-[34rem] rounded-full border border-[color-mix(in_oklch,var(--gold)_18%,transparent)]"
-        />
-        <Container className="relative">
-          <div className="grid grid-cols-1 items-end gap-10 pt-16 md:grid-cols-12 md:gap-x-10 md:pt-24">
-            <div className="pb-4 md:col-span-6 md:self-center md:pb-16">
-              <Reveal variant="fade-up">
-                <h2 className="type-display font-light">
-                  Amna
-                  <br />
-                  <em className="type-display-accent not-italic text-gold-warm">Imran.</em>
-                </h2>
-              </Reveal>
-              <Reveal delay={80} variant="fade-up">
-                <blockquote className="mt-7 max-w-md border-l-2 border-[color-mix(in_oklch,var(--gold)_45%,transparent)] pl-7">
-                  <p className="font-serif font-light text-[length:var(--text-lead)] leading-[1.45] text-foreground">
-                    Gender-informed leadership strategist helping high-potential women progress
-                    without burnout or compromise.
-                  </p>
-                </blockquote>
-              </Reveal>
-              <Reveal delay={140} variant="fade-up" duration="fast">
-                <Link
-                  to="/about"
-                  className="cta-secondary mt-9"
-                  onClick={() => track("founder_story_opened", { section: "founder_statement" })}
-                >
-                  Read the Founder Story <span aria-hidden className="cta-arrow">→</span>
-                </Link>
-              </Reveal>
-            </div>
-            <FounderLeaningPortrait className="mx-auto w-full max-w-[26rem] md:col-span-6 md:mx-0 md:max-w-[34rem] md:justify-self-end" />
-          </div>
-        </Container>
-      </section>
-
-      <section className="relative overflow-hidden bg-foreground text-background">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent opacity-60"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 60% 50% at 85% 0%, color-mix(in oklch, var(--gold) 16%, transparent), transparent 60%)",
-          }}
-        />
-        <Container className="relative pt-16 md:pt-20">
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
-            <Reveal variant="fade-up">
-              <h2 className="type-display font-light text-background">
-                Ready to move forward
-                <br />
-                <em className="type-display-accent not-italic text-gold-warm">strategically?</em>
-              </h2>
-            </Reveal>
-            <Reveal delay={100} variant="fade-up">
-              <ClosingCtaButtons />
-            </Reveal>
-          </div>
-
-          <div className="mt-16 flex items-center gap-4 md:mt-20" aria-hidden>
-            <span className="h-px flex-1 bg-background/15" />
-            <span className="h-1.5 w-1.5 rotate-45 bg-[var(--gold)]" />
-            <span className="h-px flex-1 bg-background/15" />
-          </div>
-
-          <footer className="py-14 md:py-16">
-            <Reveal variant="fade-up" duration="slow">
-              <ClosingFooterColumns dark />
-              <ClosingLegal dark />
-            </Reveal>
-          </footer>
-        </Container>
-      </section>
-    </>
-  );
-}
-
-/**
- * Option 3 — one warm canvas from the founder statement to the footer. She leans
- * on a dark call-to-action card set into that canvas instead of a full-width band.
- */
-function ClosingLeanOnCard() {
-  return (
-    <section className="relative overflow-hidden" style={{ background: CLOSING_SURFACE.footer }}>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-32 top-24 h-[30rem] w-[30rem] rounded-full border border-[color-mix(in_oklch,var(--gold)_16%,transparent)]"
-      />
-      <Container className="relative">
-        <div className="grid grid-cols-1 items-end gap-10 pt-16 md:grid-cols-12 md:gap-x-12 md:pt-24">
-          <FounderLeaningPortrait className="order-last mx-auto w-full max-w-[24rem] md:order-first md:col-span-5 md:mx-0 md:max-w-none lg:col-span-4 lg:col-start-2" />
-          <div className="md:col-span-7 md:self-center md:pb-16 lg:col-span-6">
-            <Reveal variant="fade-up">
-              <p className="eyebrow text-gold-ink mb-5">Amna Imran</p>
-              <h2 className="type-h1 max-w-xl font-serif font-light text-foreground">
-                Gender-informed leadership strategist helping high-potential women progress
-                without{" "}
-                <em className="type-display-accent not-italic text-gold-warm">burnout or compromise.</em>
-              </h2>
-            </Reveal>
-            <Reveal delay={120} variant="fade-up" duration="fast">
-              <Link
-                to="/about"
-                className="link-underline mt-9"
-                onClick={() => track("founder_story_opened", { section: "founder_statement" })}
-              >
-                Read the Founder Story <span aria-hidden className="cta-arrow">→</span>
-              </Link>
-            </Reveal>
-          </div>
-        </div>
-
-        <div className="relative overflow-hidden border-l-4 border-l-[var(--gold)] bg-foreground px-8 py-12 text-background shadow-[0_30px_80px_color-mix(in_oklch,var(--charcoal)_22%,transparent)] md:px-14 md:py-14">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-40 -right-24 h-[26rem] w-[26rem] rounded-full border border-[color-mix(in_oklch,var(--gold)_16%,transparent)]"
-          />
-          <div className="relative flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
-            <Reveal variant="fade-up">
-              <h2 className="type-display font-light text-background">
-                Ready to move forward
-                <br />
-                <em className="type-display-accent not-italic text-gold-warm">strategically?</em>
-              </h2>
-            </Reveal>
-            <Reveal delay={100} variant="fade-up">
-              <ClosingCtaButtons />
-            </Reveal>
-          </div>
-        </div>
-
-        <footer className="py-16 md:py-20">
-          <Reveal variant="fade-up" duration="slow">
-            <ClosingFooterColumns />
-            <ClosingLegal />
-          </Reveal>
-        </footer>
-      </Container>
-    </section>
   );
 }

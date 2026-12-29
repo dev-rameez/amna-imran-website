@@ -42,7 +42,7 @@ function ArticleCover({ index }: { index: number }) {
   const dark = surface === "dark";
   return (
     <div
-      className="relative aspect-[4/3] overflow-hidden border border-[color-mix(in_oklch,var(--gold)_22%,transparent)]"
+      className="relative aspect-[4/3] overflow-hidden border border-[color-mix(in_oklab,var(--gold)_22%,transparent)]"
       style={{ background: PAGE_SURFACE[surface] }}
     >
       <div
@@ -51,8 +51,8 @@ function ArticleCover({ index }: { index: number }) {
         style={{
           opacity: 0.7,
           background: dark
-            ? "radial-gradient(ellipse at 30% 25%, color-mix(in oklch, var(--gold) 22%, transparent), transparent 65%)"
-            : "radial-gradient(ellipse at 30% 25%, color-mix(in oklch, var(--gold-subtle) 80%, transparent), transparent 70%)",
+            ? "radial-gradient(ellipse at 30% 25%, color-mix(in oklab, var(--gold) 22%, transparent), transparent 65%)"
+            : "radial-gradient(ellipse at 30% 25%, color-mix(in oklab, var(--gold-subtle) 80%, transparent), transparent 70%)",
         }}
       />
       <div
@@ -60,8 +60,8 @@ function ArticleCover({ index }: { index: number }) {
         className={cn(
           "absolute inset-3 border transition-colors duration-700",
           dark
-            ? "border-background/15 group-hover:border-[color-mix(in_oklch,var(--gold)_45%,transparent)]"
-            : "border-[color-mix(in_oklch,var(--gold)_25%,transparent)] group-hover:border-[color-mix(in_oklch,var(--gold)_55%,transparent)]",
+            ? "border-background/15 group-hover:border-[color-mix(in_oklab,var(--gold)_45%,transparent)]"
+            : "border-[color-mix(in_oklab,var(--gold)_25%,transparent)] group-hover:border-[color-mix(in_oklab,var(--gold)_55%,transparent)]",
         )}
       />
       <span aria-hidden className="absolute left-7 top-7 h-1.5 w-1.5 rotate-45 bg-[var(--gold-deep)]" />
@@ -74,8 +74,8 @@ function ArticleCover({ index }: { index: number }) {
         className={cn(
           "pointer-events-none absolute bottom-3 right-6 select-none font-serif font-light leading-none text-[7rem] transition-colors duration-700 md:text-[8rem]",
           dark
-            ? "text-background/[0.08] group-hover:text-[color-mix(in_oklch,var(--gold)_30%,transparent)]"
-            : "text-[color-mix(in_oklch,var(--gold)_18%,transparent)] group-hover:text-[color-mix(in_oklch,var(--gold)_35%,transparent)]",
+            ? "text-background/[0.08] group-hover:text-[color-mix(in_oklab,var(--gold)_30%,transparent)]"
+            : "text-[color-mix(in_oklab,var(--gold)_18%,transparent)] group-hover:text-[color-mix(in_oklab,var(--gold)_35%,transparent)]",
         )}
       >
         {String(index + 1).padStart(2, "0")}
@@ -90,9 +90,10 @@ function Insights() {
       <PageHero
         eyebrow="Insights"
         containerClassName="pb-6 md:pb-8"
+        leadClassName="mt-4"
         title={
           <>
-            Perspectives on advancement, <Accent>Gender &amp; Strategy.</Accent>
+            Perspectives on advancement, <Accent className="whitespace-nowrap leading-[0.62]">Gender &amp; Strategy.</Accent>
           </>
         }
         lead={
@@ -112,15 +113,15 @@ function Insights() {
               className="absolute inset-0 rounded-t-full"
               style={{
                 background:
-                  "radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in oklch, var(--gold-subtle) 70%, transparent), transparent 72%)",
+                  "radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in oklab, var(--gold-subtle) 70%, transparent), transparent 72%)",
               }}
             />
-            <div aria-hidden className="absolute inset-[6%] rounded-t-full border border-[color-mix(in_oklch,var(--gold)_30%,transparent)]" />
-            <div className="absolute inset-0 overflow-hidden rounded-t-full">
+            {/* The frame crops the portrait just below the hands, so its cut sits on the gold line. */}
+            <div className="absolute inset-[6%] overflow-clip rounded-t-full border border-[color-mix(in_oklab,var(--gold)_30%,transparent)]">
               <img
                 src={portrait}
                 alt="Amna Imran"
-                className="absolute inset-0 h-full w-full scale-[1.25] select-none object-cover object-[50%_52%]"
+                className="absolute left-1/2 top-[-62%] h-[255%] w-auto max-w-none -translate-x-[54%] select-none"
                 draggable={false}
               />
             </div>

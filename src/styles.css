@@ -65,10 +65,10 @@
   --radius: 0.125rem;
 
   /* Brand palette — warm editorial */
-  --charcoal: oklch(0.255 0.012 60);   /* #282420 */
-  --offwhite: oklch(0.972 0.008 80);   /* #FAF8F4 */
-  --cream:    oklch(0.945 0.013 75);   /* #F2EDE5 */
-  --sand:     oklch(0.855 0.022 75);   /* #D8CCBA */
+  --charcoal: #282420;
+  --offwhite: #faf8f4;
+  --cream:    #f2ede5;
+  --sand:     #d8ccba;
   --gold:     oklch(0.685 0.065 75);   /* #B89A6A — primary accent */
 
   /* Gold scale — use instead of one-off hex values */
@@ -86,16 +86,18 @@
      and display-type golds are deliberately untouched. */
   --gold-ink:    oklch(0.52 0.075 72);
 
-  /* Section surfaces */
-  --warm-cream: oklch(0.965 0.014 80);  /* #f7f4ee */
+  /* Section surfaces. Always mix brand colours `in oklab`: in oklch the browser
+     treats the hue of near-neutral creams as missing and renders them pink. */
+  --warm-cream: var(--offwhite);
   --warm-panel: oklch(0.935 0.022 78);  /* #f3eddb */
   --panel-paper: oklch(0.978 0.012 82); /* letter / inset panels */
 
-  /* Blush accent — warm rose, per megandallacamina palette reference */
-  --blush:        oklch(0.82 0.045 18);   /* dusty rose #E8C4B8 */
-  --blush-deep:   oklch(0.68 0.062 18);   /* terracotta emphasis */
-  --blush-subtle: oklch(0.93 0.022 18);   /* very light blush tint */
-  --blush-glow:   oklch(0.82 0.045 18 / 0.18);
+  /* Contrast surface. Formerly blush pink, which is not in the brand palette;
+     the names stay so every section that used it follows the palette. */
+  --blush:        var(--sand);
+  --blush-deep:   var(--gold-deep);
+  --blush-subtle: var(--cream);
+  --blush-glow:   color-mix(in oklab, var(--sand) 18%, transparent);
 
   --background: var(--offwhite);
   --foreground: var(--charcoal);
@@ -133,7 +135,6 @@
   --text-heading-3: clamp(1.28rem, 0.55vw + 0.6rem, 1.7rem);
   --text-lead:      clamp(1.1rem, 0.28vw + 1rem, 1.4rem);
   --text-body:      clamp(1.0625rem, 0.16vw + 1rem, 1.1875rem);
-  --text-body-emphasis: clamp(1.1rem, 0.2vw + 1.02rem, 1.25rem);
   --text-small:     clamp(0.875rem, 0.1vw + 0.84rem, 1rem);
   --text-caption:   clamp(0.72rem, 0.08vw + 0.7rem, 0.8rem);
 
@@ -176,7 +177,6 @@
   --font-serif: "Cormorant Garamond", "Instrument Serif", ui-serif, Georgia, serif;
   --font-sans: "Inter", "Work Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Rastanty Cortez", var(--font-serif);
-  --font-hand: "Caveat", "Oooh Baby", cursive;
 }
 
 .dark {
@@ -280,16 +280,8 @@
     font-weight: 300;
   }
   .type-body {
+    font-family: var(--font-sans);
     font-size: var(--text-body);
-    line-height: var(--leading-body);
-    color: var(--text-secondary);
-    font-weight: 300;
-  }
-  /* One step above body, for prose that is the payoff of an interaction — the
-     detail panel beside a selectable list. Sits between body and lead so those
-     panels read as the emphasised element without becoming a pull-quote. */
-  .type-body-emphasis {
-    font-size: var(--text-body-emphasis);
     line-height: var(--leading-body);
     color: var(--text-secondary);
     font-weight: 300;
@@ -313,43 +305,96 @@
     line-height: 0.9;
     vertical-align: -0.06em;
   }
+  /* Inside a headline the taller script must not push the next line down. */
+  .type-display .type-display-accent {
+    line-height: 0.72;
+  }
+  .type-h1 .type-display-accent {
+    line-height: 0.62;
+  }
   /* Closing quotes sit at heading-1. Keep their script at the same visual size. */
   .quote-voice .type-display-accent {
     font-size: 1.18em;
     line-height: 1.15;
     vertical-align: -0.02em;
   }
+  /* Homepage chapter quotes — the client asked for the script to lead. */
+  .quote-voice-large .type-display-accent {
+    font-size: 1.85em;
+    line-height: 0.9;
+    margin-inline: 0.06em;
+  }
 
-  /* Personal note — paper letter in a readable hand. Script stays regular weight. */
+  /* Personal note — ruled notepad paper. Two fonts only: sans for the headings,
+     the italic serif for the story (the client ruled out the handwriting font). All vertical spacing is a multiple of
+     --rule, so the writing always sits on the printed lines. */
   .note-paper {
+    --rule: 2rem;
+    padding-block: calc(var(--rule) * 2);
     background-color: #f6f0e2;
     background-image:
-      radial-gradient(ellipse 80% 50% at 12% 0%, color-mix(in oklch, var(--gold-subtle) 40%, transparent), transparent 70%),
+      linear-gradient(to bottom, color-mix(in oklab, var(--gold) 34%, transparent) 1px, transparent 1px),
+      radial-gradient(ellipse 80% 50% at 12% 0%, color-mix(in oklab, var(--gold-subtle) 40%, transparent), transparent 70%),
       url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.52  0 0 0 0 0.42  0 0 0 0 0.22  0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    background-size: 100% var(--rule), auto, auto;
+    background-position: 0 -0.4rem, 0 0, 0 0;
     box-shadow:
-      0 1px 0 color-mix(in oklch, var(--gold) 28%, transparent),
+      0 1px 0 color-mix(in oklab, var(--gold) 28%, transparent),
       0 28px 64px -36px oklch(0.38 0.05 70 / 0.32);
   }
-  .note-paper,
-  .note-paper .type-body,
-  .note-paper .font-serif {
-    font-family: var(--font-hand);
-    font-weight: 400;
-  }
-  .note-paper p,
-  .note-paper li,
-  .note-paper blockquote,
-  .note-paper .type-body {
-    font-size: clamp(1.35rem, 0.55vw + 1.2rem, 1.7rem);
-    line-height: 1.55;
-  }
-  .note-paper .eyebrow {
+  .note-heading {
     font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: var(--rule);
+    text-transform: uppercase;
+    color: var(--gold-ink);
   }
-  .note-paper .type-display-accent {
-    font-family: var(--font-display);
-    font-size: max(1.6em, 2.35rem);
-    line-height: 0.9;
+  .note-numeral {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-style: normal;
+  }
+  .note-body {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-style: italic;
+    font-weight: 400;
+    line-height: var(--rule);
+    color: var(--foreground);
+  }
+  .note-body > * + *,
+  .note-chapters > * + * {
+    margin-top: var(--rule);
+  }
+  .note-body blockquote {
+    border-left: 2px solid color-mix(in oklab, var(--gold) 55%, transparent);
+    padding-left: 1.25rem;
+  }
+  .note-body ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+  }
+  .note-body li {
+    margin-block: 0.125rem;
+    padding-inline: 0.8rem;
+    line-height: calc(var(--rule) - 0.25rem - 2px);
+    border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
+    background: #fbf7ec;
+  }
+  .note-highlight {
+    position: relative;
+    padding: var(--rule) 1.75rem;
+    background: var(--foreground);
+  }
+  .note-highlight p {
+    color: var(--background);
+  }
+  .note-body .note-signature {
+    font-size: 2rem;
+    color: var(--gold-ink);
   }
 
   /* —— Mixed-voice heading fragments ——
@@ -424,7 +469,7 @@
     background: linear-gradient(
       to bottom,
       transparent,
-      color-mix(in oklch, var(--gold) 45%, transparent),
+      color-mix(in oklab, var(--gold) 45%, transparent),
       transparent
     );
     pointer-events: none;
@@ -458,17 +503,17 @@
   /* —— Section surfaces —— */
   .section-surface-default { background-color: var(--background); }
   .section-surface-cream {
-    background-color: color-mix(in oklch, var(--cream) 72%, var(--background));
-    background-image: radial-gradient(color-mix(in oklch, var(--gold) 11%, transparent) 0.7px, transparent 0.8px);
+    background-color: color-mix(in oklab, var(--cream) 72%, var(--background));
+    background-image: radial-gradient(color-mix(in oklab, var(--gold) 11%, transparent) 0.7px, transparent 0.8px);
     background-size: 22px 22px;
   }
   .section-surface-warm {
     background-color: var(--warm-cream);
-    background-image: radial-gradient(color-mix(in oklch, var(--gold) 10%, transparent) 0.7px, transparent 0.8px);
+    background-image: radial-gradient(color-mix(in oklab, var(--gold) 10%, transparent) 0.7px, transparent 0.8px);
     background-size: 22px 22px;
   }
   .section-surface-panel { background-color: var(--warm-panel); }
-  .section-surface-blush { background-color: color-mix(in oklch, var(--blush-subtle) 85%, var(--offwhite)); }
+  .section-surface-blush { background-color: var(--blush-subtle); }
 
   /* Blush text utility — for quotes, pull highlights, stats */
   .text-blush     { color: var(--blush-deep); }
@@ -514,7 +559,7 @@
   .section-flow-cream-top::before {
     background: linear-gradient(
       to bottom,
-      color-mix(in oklch, var(--cream) 70%, var(--background)) 0%,
+      color-mix(in oklab, var(--cream) 70%, var(--background)) 0%,
       transparent 100%
     );
   }
@@ -535,8 +580,8 @@
 
   /* —— Card system —— */
   .card-editorial {
-    background: color-mix(in oklch, var(--background) 88%, var(--cream));
-    border: 1px solid color-mix(in oklch, var(--hairline) 55%, transparent);
+    background: color-mix(in oklab, var(--background) 88%, var(--cream));
+    border: 1px solid color-mix(in oklab, var(--hairline) 55%, transparent);
     box-shadow: var(--shadow-soft);
     transition:
       border-color var(--motion-reveal-fast) var(--ease-editorial),
@@ -544,26 +589,26 @@
       transform var(--motion-reveal-fast) var(--ease-editorial);
   }
   .card-editorial:hover {
-    border-color: color-mix(in oklch, var(--gold-muted) 45%, var(--hairline));
+    border-color: color-mix(in oklab, var(--gold-muted) 45%, var(--hairline));
     box-shadow: var(--shadow-card);
   }
 
   .card-elevated {
     background: var(--background);
-    border: 1px solid color-mix(in oklch, var(--hairline) 40%, transparent);
+    border: 1px solid color-mix(in oklab, var(--hairline) 40%, transparent);
     box-shadow: var(--shadow-card);
   }
 
   .card-panel {
     background: var(--panel-paper);
-    border: 1px solid color-mix(in oklch, var(--hairline) 50%, transparent);
+    border: 1px solid color-mix(in oklab, var(--hairline) 50%, transparent);
     box-shadow: var(--shadow-editorial);
   }
 
   .card-rail {
     background: transparent;
     border: none;
-    border-left: 2px solid color-mix(in oklch, var(--gold) 55%, transparent);
+    border-left: 2px solid color-mix(in oklab, var(--gold) 55%, transparent);
     padding-left: 1.25rem;
     box-shadow: none;
     transition: border-color var(--motion-reveal-fast) var(--ease-editorial);
@@ -573,8 +618,8 @@
   }
 
   .card-ghost {
-    background: color-mix(in oklch, var(--background) 55%, transparent);
-    border: 1px solid color-mix(in oklch, var(--hairline) 35%, transparent);
+    background: color-mix(in oklab, var(--background) 55%, transparent);
+    border: 1px solid color-mix(in oklab, var(--hairline) 35%, transparent);
     box-shadow: none;
   }
 
@@ -609,7 +654,7 @@
     content: "";
     position: absolute;
     inset: 8% -10% -28%;
-    border: 1.5px solid color-mix(in oklch, var(--gold) 70%, transparent);
+    border: 1.5px solid color-mix(in oklab, var(--gold) 70%, transparent);
     border-radius: 50%;
     transform: rotate(-6deg);
     pointer-events: none;
@@ -620,7 +665,7 @@
   .gold-rule {
     width: 4rem;
     height: 1px;
-    background: color-mix(in oklch, var(--gold) 75%, transparent);
+    background: color-mix(in oklab, var(--gold) 75%, transparent);
   }
   .gold-rule-long {
     width: 6rem;
@@ -628,7 +673,7 @@
     background: linear-gradient(
       to right,
       var(--gold),
-      color-mix(in oklch, var(--gold) 20%, transparent)
+      color-mix(in oklab, var(--gold) 20%, transparent)
     );
   }
   .gold-glow {
@@ -679,18 +724,18 @@
     color: var(--background);
   }
   .cta-primary:hover {
-    background-color: color-mix(in oklch, var(--foreground) 86%, var(--gold-deep));
+    background-color: color-mix(in oklab, var(--foreground) 86%, var(--gold-deep));
     box-shadow: var(--shadow-card);
   }
 
   .cta-secondary {
-    border-color: color-mix(in oklch, var(--foreground) 42%, transparent);
+    border-color: color-mix(in oklab, var(--foreground) 42%, transparent);
     color: var(--text-primary);
   }
   .cta-secondary:hover {
     border-color: var(--foreground);
-    background-color: color-mix(in oklch, var(--gold-subtle) 60%, transparent);
-    box-shadow: 0 14px 28px -18px color-mix(in oklch, var(--charcoal) 55%, transparent);
+    background-color: color-mix(in oklab, var(--gold-subtle) 60%, transparent);
+    box-shadow: 0 14px 28px -18px color-mix(in oklab, var(--charcoal) 55%, transparent);
   }
 
   .cta-primary-invert {
@@ -718,7 +763,7 @@
     align-items: center;
     gap: 0.5rem;
     padding-bottom: 0.2rem;
-    border-bottom: 1px solid color-mix(in oklch, var(--gold) 55%, transparent);
+    border-bottom: 1px solid color-mix(in oklab, var(--gold) 55%, transparent);
     font-family: var(--font-serif);
     font-size: var(--text-lead);
     line-height: 1.2;
@@ -776,7 +821,7 @@
   .emphasis-mark {
     color: var(--text-primary);
     font-weight: 500;
-    box-shadow: inset 0 -0.36em 0 color-mix(in oklch, var(--gold-subtle) 78%, transparent);
+    box-shadow: inset 0 -0.36em 0 color-mix(in oklab, var(--gold-subtle) 78%, transparent);
     /* Repeat the wash on every line a wrapped phrase breaks across. */
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
@@ -812,11 +857,11 @@
      flush with the section's grid. Hover is half strength, which gives the row
      something to answer with before it is selected. */
   .selectable-row:hover {
-    box-shadow: inset 0 0 0 100px color-mix(in oklch, var(--gold) 5%, transparent);
+    box-shadow: inset 0 0 0 100px color-mix(in oklab, var(--gold) 5%, transparent);
   }
   .selectable-row[data-active="true"],
   .selectable-row[data-active="true"]:hover {
-    box-shadow: inset 0 0 0 100px color-mix(in oklch, var(--gold) 11%, transparent);
+    box-shadow: inset 0 0 0 100px color-mix(in oklab, var(--gold) 11%, transparent);
   }
 
   /* Active edge marker, drawn in the gutter so it costs no layout. */
@@ -849,9 +894,9 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    border: 1px solid color-mix(in oklch, var(--gold) 45%, transparent);
+    border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
     border-radius: 999px;
-    background-color: color-mix(in oklch, var(--background) 70%, transparent);
+    background-color: color-mix(in oklab, var(--background) 70%, transparent);
     font-family: var(--font-serif);
     font-style: italic;
     color: var(--gold-deep);
@@ -872,13 +917,13 @@
   /* Pathway cards. The lift on hover is shared; the shadow differs because the
      dark card already carries one at rest. */
   .pathway-card:hover {
-    box-shadow: 0 22px 48px color-mix(in oklch, var(--charcoal) 12%, transparent);
+    box-shadow: 0 22px 48px color-mix(in oklab, var(--charcoal) 12%, transparent);
   }
   .pathway-card-dark {
-    box-shadow: 0 28px 70px color-mix(in oklch, var(--charcoal) 18%, transparent);
+    box-shadow: 0 28px 70px color-mix(in oklab, var(--charcoal) 18%, transparent);
   }
   .pathway-card-dark:hover {
-    box-shadow: 0 34px 84px color-mix(in oklch, var(--charcoal) 26%, transparent);
+    box-shadow: 0 34px 84px color-mix(in oklab, var(--charcoal) 26%, transparent);
   }
   @media (prefers-reduced-motion: reduce) {
     .pathway-card:hover { transform: none; }
@@ -911,7 +956,7 @@
     flex-shrink: 0;
     height: 1px;
     width: 1.25rem;
-    background-color: color-mix(in oklch, var(--hairline) 85%, transparent);
+    background-color: color-mix(in oklab, var(--hairline) 85%, transparent);
     transition:
       width var(--motion-interaction) var(--ease-out-soft),
       background-color var(--motion-interaction) var(--ease-out-soft);
@@ -934,15 +979,15 @@
     background: linear-gradient(
       to bottom,
       transparent,
-      color-mix(in oklch, var(--gold) 55%, transparent) 10%,
-      color-mix(in oklch, var(--gold) 55%, transparent) 90%,
+      color-mix(in oklab, var(--gold) 55%, transparent) 10%,
+      color-mix(in oklab, var(--gold) 55%, transparent) 90%,
       transparent
     );
   }
 
   /* Rule above an item that thickens when active. */
   .selectable-rule {
-    border-top: 1px solid color-mix(in oklch, var(--hairline) 60%, transparent);
+    border-top: 1px solid color-mix(in oklab, var(--hairline) 60%, transparent);
     transition: border-color var(--motion-interaction) var(--ease-out-soft);
   }
   .selectable-item[data-active="true"] .selectable-rule,
@@ -952,7 +997,7 @@
 
   /* The same states on a dark surface. */
   .selectable-tone-dark .selectable-item[data-active="false"] {
-    color: color-mix(in oklch, var(--offwhite) 60%, transparent);
+    color: color-mix(in oklab, var(--offwhite) 60%, transparent);
   }
   .selectable-tone-dark .selectable-item[data-active="false"]:hover,
   .selectable-tone-dark .selectable-item[data-active="true"] {
@@ -1120,14 +1165,14 @@
   margin-bottom: 0.625rem;
   padding-left: 1.25rem;
   padding-right: 0.875rem;
-  border: 1px solid color-mix(in oklch, var(--gold) 28%, transparent);
-  background-color: color-mix(in oklch, var(--offwhite) 45%, transparent);
+  border: 1px solid color-mix(in oklab, var(--gold) 28%, transparent);
+  background-color: color-mix(in oklab, var(--offwhite) 45%, transparent);
   box-shadow: none;
 }
 .principles .selectable-row:hover {
-  border-color: color-mix(in oklch, var(--gold) 65%, transparent);
-  background-color: color-mix(in oklch, var(--offwhite) 75%, transparent);
-  box-shadow: 0 10px 24px color-mix(in oklch, var(--charcoal) 6%, transparent);
+  border-color: color-mix(in oklab, var(--gold) 65%, transparent);
+  background-color: color-mix(in oklab, var(--offwhite) 75%, transparent);
+  box-shadow: 0 10px 24px color-mix(in oklab, var(--charcoal) 6%, transparent);
 }
 .principles .selectable-row[data-active="true"],
 .principles .selectable-row[data-active="true"]:hover {
@@ -1135,7 +1180,7 @@
   background-color: var(--offwhite);
   box-shadow:
     inset 3px 0 0 var(--gold-deep),
-    0 14px 30px color-mix(in oklch, var(--charcoal) 8%, transparent);
+    0 14px 30px color-mix(in oklab, var(--charcoal) 8%, transparent);
 }
 .principles .selectable-row::before { display: none; }
 .principles .selectable-bar { margin-top: 0; }
@@ -1145,7 +1190,7 @@
   width: 2.5rem;
   height: 2.5rem;
   margin-top: 0;
-  border: 1px solid color-mix(in oklch, var(--gold) 55%, transparent);
+  border: 1px solid color-mix(in oklab, var(--gold) 55%, transparent);
   border-radius: 999px;
   font-family: var(--font-sans);
   font-size: 1.1rem;

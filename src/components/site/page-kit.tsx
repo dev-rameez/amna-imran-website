@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
-import { Container, Reveal, SectionSeam } from "@/components/site/primitives";
+import { Container, QUOTE_MARK, Reveal, SectionSeam } from "@/components/site/primitives";
 
 /** Surfaces shared with the homepage so every page reads as one site. */
 export const PAGE_SURFACE = {
   warm: "var(--warm-cream)",
-  cream: "color-mix(in oklch, var(--cream) 55%, var(--background))",
-  blush: "color-mix(in oklch, var(--blush-subtle) 58%, var(--warm-cream))",
-  sand: "color-mix(in oklch, var(--warm-cream) 88%, var(--cream))",
+  cream: "color-mix(in oklab, var(--cream) 55%, var(--background))",
+  blush: "var(--blush-subtle)",
+  sand: "color-mix(in oklab, var(--warm-cream) 88%, var(--cream))",
   dark: "var(--foreground)",
 } as const;
 
@@ -25,10 +25,13 @@ export function Seam({
   from,
   into,
   intensity = "default",
+  overlay,
 }: {
   from: PageSurface;
   into: PageSurface;
   intensity?: "soft" | "default" | "bold";
+  /** Lay the wave over the bottom of the section above, cutting its content along the curve. */
+  overlay?: boolean;
 }) {
   return (
     <SectionSeam
@@ -37,17 +40,18 @@ export function Seam({
       fromFill={PAGE_SURFACE[from]}
       intoFill={PAGE_SURFACE[into]}
       intensity={intensity}
+      overlay={overlay}
     />
   );
 }
 
 /* Glows sit well inside the section so they never meet a seam as a hard edge. */
 const SECTION_GLOW: Record<PageSurface, string> = {
-  warm: "radial-gradient(ellipse 45% 32% at 14% 32%, color-mix(in oklch, var(--gold-subtle) 55%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 88% 68%, color-mix(in oklch, var(--blush-subtle) 60%, transparent), transparent 70%)",
-  cream: "radial-gradient(ellipse 45% 32% at 86% 30%, color-mix(in oklch, var(--gold-subtle) 55%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 10% 70%, color-mix(in oklch, var(--blush-subtle) 50%, transparent), transparent 70%)",
-  blush: "radial-gradient(ellipse 45% 32% at 12% 30%, color-mix(in oklch, var(--background) 60%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 88% 70%, color-mix(in oklch, var(--gold-subtle) 50%, transparent), transparent 70%)",
-  sand: "radial-gradient(ellipse 45% 32% at 88% 30%, color-mix(in oklch, var(--blush-subtle) 55%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 12% 70%, color-mix(in oklch, var(--gold-subtle) 55%, transparent), transparent 70%)",
-  dark: "radial-gradient(ellipse 45% 32% at 12% 30%, color-mix(in oklch, var(--gold) 13%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 88% 70%, color-mix(in oklch, var(--gold) 9%, transparent), transparent 70%)",
+  warm: "radial-gradient(ellipse 45% 32% at 14% 32%, color-mix(in oklab, var(--gold-subtle) 55%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 88% 68%, color-mix(in oklab, var(--blush-subtle) 60%, transparent), transparent 70%)",
+  cream: "radial-gradient(ellipse 45% 32% at 86% 30%, color-mix(in oklab, var(--gold-subtle) 55%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 10% 70%, color-mix(in oklab, var(--blush-subtle) 50%, transparent), transparent 70%)",
+  blush: "radial-gradient(ellipse 45% 32% at 12% 30%, color-mix(in oklab, var(--background) 60%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 88% 70%, color-mix(in oklab, var(--gold-subtle) 50%, transparent), transparent 70%)",
+  sand: "radial-gradient(ellipse 45% 32% at 88% 30%, color-mix(in oklab, var(--blush-subtle) 55%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 12% 70%, color-mix(in oklab, var(--gold-subtle) 55%, transparent), transparent 70%)",
+  dark: "radial-gradient(ellipse 45% 32% at 12% 30%, color-mix(in oklab, var(--gold) 13%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 88% 70%, color-mix(in oklab, var(--gold) 9%, transparent), transparent 70%)",
 };
 
 export function PageSection({
@@ -123,12 +127,15 @@ export function PageHero({
   inlineActions = false,
   eyebrowScript = false,
   containerClassName,
+  leadClassName,
   asideAlign = "center",
   className,
   children,
 }: {
   /** Overrides for the hero's padding, e.g. a tighter bottom on short pages. */
   containerClassName?: string;
+  /** Overrides for the intro text, e.g. a smaller gap under the headline. */
+  leadClassName?: string;
   /** Pin the portrait to the bottom of the hero instead of vertically centering it. */
   asideAlign?: "center" | "end";
   className?: string;
@@ -172,7 +179,7 @@ export function PageHero({
             </Reveal>
             {lead && (
               <Reveal variant="fade-in" duration="slow" delay={140}>
-                <div className="mt-7 max-w-2xl space-y-5 type-lead font-light text-copy">{lead}</div>
+                <div className={cn("mt-7 max-w-2xl space-y-5 type-body text-copy", leadClassName)}>{lead}</div>
               </Reveal>
             )}
             {actions && (
@@ -222,7 +229,7 @@ export function PageCta({
       <Container className="relative flex flex-col gap-10 py-16 md:py-20 lg:flex-row lg:items-center lg:justify-between">
         <Reveal variant="fade-up" className="max-w-2xl">
           <h2 className="type-display font-serif font-light text-background">{title}</h2>
-          {body && <p className="mt-6 max-w-xl text-background/75">{body}</p>}
+          {body && <p className="mt-6 max-w-xl type-body text-background/75">{body}</p>}
         </Reveal>
         <Reveal delay={100} variant="fade-up">
           <div
@@ -244,9 +251,9 @@ export function PageCta({
 export function ChapterDivider({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn("flex items-center gap-4", className)}>
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[color-mix(in_oklch,var(--gold)_42%,transparent)]" />
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[color-mix(in_oklab,var(--gold)_42%,transparent)]" />
       <span className="h-1.5 w-1.5 rotate-45 bg-[var(--gold-deep)]" />
-      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[color-mix(in_oklch,var(--gold)_42%,transparent)]" />
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[color-mix(in_oklab,var(--gold)_42%,transparent)]" />
     </div>
   );
 }
@@ -256,20 +263,37 @@ export function PageQuote({
   children,
   sub,
   className,
+  long = false,
 }: {
   children: React.ReactNode;
   sub?: React.ReactNode;
   className?: string;
+  /** Runs wide with a mark at each end, like the homepage quotes. */
+  long?: boolean;
 }) {
+  if (long) {
+    return (
+      <Reveal variant="fade-in" duration="slow" className={className}>
+        <figure className="quote-voice mx-auto max-w-6xl text-center">
+          <blockquote className="font-serif font-light type-h1 leading-[1.3] tracking-[-0.01em] text-balance text-foreground">
+            <span className={QUOTE_MARK}>“</span>
+            {children}
+            <span className={QUOTE_MARK}>”</span>
+          </blockquote>
+          {sub && <p className="mx-auto mt-5 max-w-3xl type-body text-copy">{sub}</p>}
+        </figure>
+      </Reveal>
+    );
+  }
   return (
     <Reveal variant="fade-in" duration="slow" className={className}>
       <figure className="quote-voice mx-auto max-w-3xl text-center">
         <div aria-hidden className="flex items-center justify-center gap-4">
-          <span className="h-px w-14 bg-gradient-to-r from-transparent to-[color-mix(in_oklch,var(--gold)_55%,transparent)]" />
-          <span className="translate-y-2 font-serif text-[2.5rem] leading-none text-[color-mix(in_oklch,var(--gold)_60%,transparent)]">
+          <span className="h-px w-14 bg-gradient-to-r from-transparent to-[color-mix(in_oklab,var(--gold)_55%,transparent)]" />
+          <span className="translate-y-2 font-serif text-[2.5rem] leading-none text-[color-mix(in_oklab,var(--gold)_60%,transparent)]">
             “
           </span>
-          <span className="h-px w-14 bg-gradient-to-l from-transparent to-[color-mix(in_oklch,var(--gold)_55%,transparent)]" />
+          <span className="h-px w-14 bg-gradient-to-l from-transparent to-[color-mix(in_oklab,var(--gold)_55%,transparent)]" />
         </div>
         <blockquote className="mt-3 font-serif font-light type-h1 leading-[1.3] tracking-[-0.01em] text-foreground">
           {children}

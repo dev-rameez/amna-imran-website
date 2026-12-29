@@ -12,6 +12,7 @@ import {
 import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { BackToTop } from "@/components/site/BackToTop";
 import logoSrc from "@/assets/logo.png";
 
 function NotFoundComponent() {
@@ -82,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:wght@300;400;500;600&family=Oooh+Baby&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap",
       },
       { rel: "icon", type: "image/png", href: logoSrc },
       { rel: "apple-touch-icon", href: logoSrc },
@@ -113,8 +114,6 @@ function RootComponent() {
   const matches = useMatches();
   // Hide chrome on private payment page
   const hideChrome = matches.some((m) => m.routeId === "/private-payment");
-  // The homepage renders its own footer options while the client compares them.
-  const hideFooter = hideChrome || matches.some((m) => m.routeId === "/");
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -123,7 +122,8 @@ function RootComponent() {
         <main className="flex-1">
           <Outlet />
         </main>
-        {!hideFooter && <SiteFooter />}
+        {!hideChrome && <SiteFooter />}
+        {!hideChrome && <BackToTop />}
       </div>
     </QueryClientProvider>
   );

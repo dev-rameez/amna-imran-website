@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import { Eyebrow, Reveal } from "@/components/site/primitives";
 import {
   Accent,
+  ChapterDivider,
   CtaArrow,
   ONE_LINE_CTA,
+  PAGE_SURFACE,
   PageCta,
-  SCRIPT_LABEL,
   PageHeading,
   PageHero,
   PageSection,
@@ -39,38 +40,159 @@ const FIVE_SHIFTS = [
 
 const POSITIONING = [
   {
-    n: "01",
     t: "Performance Is Not the Whole Story",
     d: "Many high-performing women are told that hard work and confidence alone will lead to advancement. Yet performance, visibility, perception, and bias interact in complex ways.",
   },
   {
-    n: "02",
     t: "Systems Are Not Neutral",
     d: "Corporate progression happens within formal and informal systems — promotion criteria, sponsorship access, leadership norms, and evaluation patterns.",
   },
   {
-    n: "03",
     t: "Strategy Creates Clarity",
     d: "Rather than offering generic confidence advice, this work provides structured, research-informed approaches to leadership presence, stakeholder influence, advancement, and sustainable success.",
   },
 ];
 
-function PersonalLabel({ children }: { children: ReactNode }) {
-  return <p className="eyebrow text-gold-ink">{children}</p>;
-}
+const NUMERAL =
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] font-serif italic text-[1rem] text-gold-deep";
 
-function PersonalDivider() {
-  return <div aria-hidden className="my-8 md:my-10 h-px w-full bg-[var(--hairline)]/80" />;
-}
+/** The personal note, split into the chapters it already has. Every line of it
+ *  sits on the ruled paper, so spacing comes from `.note-paper`, not utilities. */
+const CHAPTERS: { label: string; body: ReactNode }[] = [
+  {
+    label: "Lived experience across cultures",
+    body: (
+      <>
+        <p>
+          My work is shaped not only by research and professional training, but by lived
+          experience across cultures.
+        </p>
+        <p>
+          As an expatriate, I followed my husband's career across countries while raising two boys
+          of my own. With each move came reinvention — professionally, socially, structurally. I
+          witnessed firsthand how mobility, caregiving, and invisible labor shape women's
+          professional trajectories in ways that are rarely acknowledged in leadership
+          conversations.
+        </p>
+      </>
+    ),
+  },
+  {
+    label: "The repeated pattern",
+    body: (
+      <>
+        <p>Across geographies, one pattern repeated itself.</p>
+        <blockquote>
+          “Brilliant, capable women — highly educated, high-performing — quietly questioning
+          themselves.”
+        </blockquote>
+        <p>
+          Not because they lacked competence.
+          <span className="block text-gold-ink">
+            But because the environments they were navigating were not designed with them in mind.
+          </span>
+        </p>
+      </>
+    ),
+  },
+  {
+    label: "What INSEAD helped clarify",
+    body: (
+      <>
+        <p>
+          Later, during my gender balance study at INSEAD, I began to see these patterns more
+          clearly. Organizational research illuminated what many women experience but struggle to
+          articulate:
+        </p>
+        <blockquote>
+          Leadership structures were historically built around uninterrupted career paths, narrow
+          behavioral norms, and assumptions that align more closely with traditional male career
+          trajectories.
+        </blockquote>
+        <p>
+          The issue was not that women needed to become more like men.
+          <span className="block text-gold-ink">
+            The issue was that leadership prototypes were too narrow.
+          </span>
+        </p>
+      </>
+    ),
+  },
+  {
+    label: "The “fix-women” narrative",
+    body: (
+      <>
+        <p>And yet, much of the advice directed at women still centers on self-correction:</p>
+        <ul>
+          {["Speak more like….", "Negotiate like….", "Lead more assertively.", "Adapt to the model."].map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p>
+          This “fix-women” narrative overlooks a critical truth: many women are not
+          underperforming — they are operating within systems calibrated to reward a specific
+          style of leadership.
+        </p>
+      </>
+    ),
+  },
+  {
+    label: "Why awareness is clarifying",
+    body: (
+      <>
+        <div className="note-highlight">
+          <span aria-hidden className="absolute left-0 top-6 h-10 w-1 bg-[var(--gold)]" />
+          <p>
+            “Awareness of systemic bias is not disempowering. It is{" "}
+            <span className="text-gold-warm">clarifying.</span>”
+          </p>
+        </div>
+        <p>
+          When women understand how evaluation norms, sponsorship dynamics, caregiving
+          expectations, and leadership prototypes shape progression, self-doubt often gives way to
+          strategic insight.
+        </p>
+      </>
+    ),
+  },
+  {
+    label: "The transformative shift",
+    body: (
+      <>
+        <p>
+          That shift — I have witnessed firsthand — is{" "}
+          <span className="text-gold-ink">transformative.</span>
+        </p>
+        <p className="note-signature">Amna</p>
+      </>
+    ),
+  },
+];
 
-function PullQuote({ children }: { children: ReactNode }) {
+function PersonalChapters() {
   return (
-    <blockquote className="relative mt-5 pl-8 md:pl-10 font-serif text-[22px] md:text-[26px] leading-[1.3] text-foreground border-l-2 border-[var(--gold)]/50">
-      <span aria-hidden className="absolute -top-2 left-3 font-serif text-[48px] md:text-[56px] leading-none text-[var(--gold)]/60 select-none">
-        “
-      </span>
-      {children}
-    </blockquote>
+    <div className="relative">
+      <div
+        aria-hidden
+        className="absolute bottom-10 left-5 top-5 w-px bg-gradient-to-b from-[var(--gold)] via-[color-mix(in_oklab,var(--gold)_40%,transparent)] to-transparent"
+      />
+      <ol className="note-chapters relative">
+        {CHAPTERS.map((c, i) => (
+          <Reveal key={c.label} as="li" duration="slow" className="group relative flex gap-5 md:gap-8">
+            <span
+              className={cn("note-numeral flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] text-gold-deep relative z-10 -mt-1 transition-colors duration-500 group-hover:bg-[var(--gold)] group-hover:text-background")}
+              style={{ background: PAGE_SURFACE.blush }}
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 className="note-heading">{c.label}</h3>
+              <div className="note-body">{c.body}</div>
+            </div>
+          </Reveal>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -78,9 +200,9 @@ function About() {
   return (
     <>
       <PageHero
-        eyebrow="About · Amna Imran"
+        eyebrow={<span className="text-[3.2rem] md:text-[4rem]">Amna Imran</span>}
         eyebrowScript
-        containerClassName="pb-0"
+        containerClassName="pb-0 md:pb-0 md:[&>div>div:first-child]:pb-32"
         asideAlign="end"
         className="overflow-visible"
         size="h1"
@@ -110,58 +232,79 @@ function About() {
           </>
         }
         aside={
-          <Reveal variant="fade-up" duration="slow" delay={140} className="relative z-10 mx-auto -mb-20 w-[min(100%,16.5rem)] md:-mb-28 lg:w-[18rem]">
+          <Reveal variant="fade-up" duration="slow" delay={140} className="relative mx-auto w-[min(100%,19rem)] lg:w-[22rem]">
+            <div
+              aria-hidden
+              className="absolute inset-[4%] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 55%, color-mix(in oklab, var(--gold-subtle) 75%, transparent), transparent 70%)",
+              }}
+            />
+            <div aria-hidden className="absolute inset-[8%] rounded-full border border-[color-mix(in_oklab,var(--gold)_35%,transparent)]" />
+            <div aria-hidden className="absolute inset-[15%] rounded-full border border-[color-mix(in_oklab,var(--gold)_15%,transparent)]" />
             <img
               src={portrait}
               alt="Amna Imran portrait"
-              className="mx-auto block h-auto max-h-[24rem] w-full object-contain object-bottom select-none lg:max-h-[28rem]"
+              className="relative mx-auto block h-auto max-h-[31rem] w-full object-contain object-bottom select-none lg:max-h-[37rem]"
               draggable={false}
             />
           </Reveal>
         }
       />
 
-      <Seam from="warm" into="cream" intensity="soft" />
+      {/* Laid over the hero so the wave itself trims the bottom of the portrait. */}
+      <Seam from="warm" into="cream" intensity="soft" overlay />
 
-      {/* POSITIONING — At the intersection of capability */}
+      {/* POSITIONING — three connected points */}
       <PageSection surface="cream">
         <PageHeading>
           At the intersection of <Accent>capability</Accent> and organizational reality.
         </PageHeading>
 
-        <div className="mt-14 flex flex-col">
+        <ol className="mt-16 grid gap-x-10 gap-y-12 md:grid-cols-3">
           {POSITIONING.map((p, i) => (
-            <Reveal
-              key={p.n}
-              delay={i * 80}
-              duration="slow"
-              as="article"
-              className="group grid md:grid-cols-12 gap-6 md:gap-10 py-10 md:py-12 border-t border-[var(--gold)]/30 first:border-t-0 last:border-b last:border-[var(--gold)]/30"
-            >
-              <h3 className="md:col-span-5 font-serif font-light text-[clamp(1.6rem,1.5vw+0.95rem,2.45rem)] leading-[1.15] tracking-[-0.02em] text-foreground transition-transform duration-500 group-hover:translate-x-2">
+            <Reveal key={p.t} as="li" delay={i * 140} duration="slow" className="group relative pt-16">
+              <span
+                aria-hidden
+                className="absolute left-12 right-0 top-5 h-px bg-gradient-to-r from-[var(--gold)] to-[color-mix(in_oklab,var(--gold)_12%,transparent)]"
+              />
+              <span
+                className={cn(
+                  NUMERAL,
+                  "absolute left-0 top-0 transition-colors duration-500 group-hover:bg-[var(--gold)] group-hover:text-background",
+                )}
+                style={{ background: PAGE_SURFACE.cream }}
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="font-serif font-light type-h2 leading-tight text-foreground transition-transform duration-500 group-hover:translate-x-1">
                 {p.t}
               </h3>
-              <p className="md:col-span-7 type-body text-copy self-center">{p.d}</p>
+              <p className="mt-4 type-body text-copy">{p.d}</p>
             </Reveal>
           ))}
-        </div>
+        </ol>
 
-        <Reveal delay={240} duration="slow">
-          <p className="mt-14 max-w-3xl font-serif italic text-[clamp(1.2rem,0.8vw+0.95rem,1.5rem)] leading-[1.45] text-foreground">
+        <ChapterDivider className="mx-auto mt-16 max-w-3xl md:mt-20" />
+        <Reveal duration="slow">
+          <p className="mx-auto mt-10 max-w-3xl text-center type-body text-foreground">
             As an ACC-credentialed coach with the International Coaching Federation, a Certified
             Diversity Professional, and a strengths practitioner trained by Gallup, I combine
-            coaching with evidence-based gender insight to help high-potential women navigate
-            these dynamics strategically.
+            coaching with evidence-based gender insight to help high-potential women navigate these
+            dynamics <em className="italic text-gold-warm">strategically.</em>
           </p>
         </Reveal>
       </PageSection>
 
       <Seam from="cream" into="blush" />
 
-      {/* A PERSONAL REALIZATION — letter-style */}
+      {/* A PERSONAL REALIZATION — chapters on a gold spine */}
       <PageSection surface="blush">
         <div className="max-w-xl">
-          <Reveal><Eyebrow>A Personal Note</Eyebrow></Reveal>
+          <Reveal>
+            <Eyebrow>A Personal Note</Eyebrow>
+          </Reveal>
           <PageHeading>
             A Personal <Accent>Realization.</Accent>
           </PageHeading>
@@ -169,178 +312,78 @@ function About() {
 
         <div className="mt-10 md:mt-12 md:max-w-3xl md:mx-auto">
           <Reveal delay={120} duration="slow">
-              <article className="note-paper relative rotate-[-0.35deg] border border-[color-mix(in_oklch,var(--gold)_18%,transparent)] px-6 py-10 sm:px-10 md:rotate-[-0.5deg] md:px-14 md:py-14">
-                <div aria-hidden className="absolute left-1/2 top-0 h-3 w-16 -translate-x-1/2 -translate-y-1/2 bg-[color-mix(in_oklch,var(--gold)_35%,var(--cream))] shadow-[0_2px_6px_oklch(0.4_0.04_70_/_0.2)]" />
-                <div aria-hidden className="absolute top-0 left-0 h-px w-24 bg-[var(--gold)]" />
-
-                <PersonalLabel>Lived experience across cultures</PersonalLabel>
-                <p className="mt-5 font-serif italic text-[20px] md:text-[24px] leading-[1.35] text-foreground">
-                  My work is shaped not only by research and professional training, but by lived
-                  experience across cultures.
-                </p>
-                <p className="mt-6 type-body text-copy">
-                  As an expatriate, I followed my husband's career across countries while raising
-                  two boys of my own. With each move came reinvention — professionally, socially,
-                  structurally. I witnessed firsthand how mobility, caregiving, and invisible
-                  labor shape women's professional trajectories in ways that are rarely
-                  acknowledged in leadership conversations.
-                </p>
-
-                <PersonalDivider />
-
-                <PersonalLabel>The repeated pattern</PersonalLabel>
-                <p className="mt-5 type-body text-copy">
-                  Across geographies, one pattern repeated itself.
-                </p>
-                <PullQuote>
-                  “Brilliant, capable women — highly educated, high-performing — quietly
-                  questioning themselves.”
-                </PullQuote>
-                <div className="mt-6 space-y-2 font-serif text-[17px] md:text-[19px] leading-snug text-foreground">
-                  <p>Not because they lacked competence.</p>
-                  <p className="pl-6 md:pl-8 italic text-gold-warm">
-                    But because the environments they were navigating were not designed with them in mind.
-                  </p>
-                </div>
-
-                <PersonalDivider />
-
-                <PersonalLabel>What INSEAD helped clarify</PersonalLabel>
-                <p className="mt-5 type-body text-copy">
-                  Later, during my gender balance study at INSEAD, I began to see these patterns
-                  more clearly. Organizational research illuminated what many women experience
-                  but struggle to articulate:
-                </p>
-                <p className="mt-6 font-serif italic text-[17px] md:text-[19px] leading-[1.5] text-foreground border-l-2 border-[var(--gold)]/60 pl-5">
-                  Leadership structures were historically built around uninterrupted career paths,
-                  narrow behavioral norms, and assumptions that align more closely with
-                  traditional male career trajectories.
-                </p>
-                <div className="mt-6 space-y-2 font-serif text-[18px] md:text-[20px] leading-snug">
-                  <p className="text-foreground">The issue was not that women needed to become more like men.</p>
-                  <p className="italic text-gold-warm">The issue was that leadership prototypes were too narrow.</p>
-                </div>
-
-                <PersonalDivider />
-
-                <PersonalLabel>The “fix-women” narrative</PersonalLabel>
-                <p className="mt-5 type-body text-copy">
-                  And yet, much of the advice directed at women still centers on self-correction:
-                </p>
-                <ul className="mt-5 space-y-2.5 font-serif italic text-[16px] md:text-[18px] text-foreground/90">
-                  {["Speak more like….", "Negotiate like….", "Lead more assertively.", "Adapt to the model."].map((line) => (
-                    <li key={line} className="flex items-baseline gap-4">
-                      <span aria-hidden className="text-[var(--gold)] not-italic">·</span>
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-6 type-body text-copy">
-                  This “fix-women” narrative overlooks a critical truth: many women are not
-                  underperforming — they are operating within systems calibrated to reward a
-                  specific style of leadership.
-                </p>
-
-                <PersonalDivider />
-
-                <PersonalLabel>Why awareness is clarifying</PersonalLabel>
-                <PullQuote>
-                  “Awareness of systemic bias is not disempowering. It is clarifying.”
-                </PullQuote>
-                <p className="mt-6 type-body text-copy">
-                  When women understand how evaluation norms, sponsorship dynamics, caregiving
-                  expectations, and leadership prototypes shape progression, self-doubt often
-                  gives way to strategic insight.
-                </p>
-
-                <PersonalDivider />
-
-                <PersonalLabel>The transformative shift</PersonalLabel>
-                <p className="mt-5 font-serif italic text-[20px] md:text-[24px] leading-[1.35] text-foreground">
-                  That shift — I have witnessed firsthand — is{" "}
-                  <em className="italic text-gold-warm">transformative.</em>
-                </p>
-
-                <div className="mt-12 flex items-center gap-4">
-                  <span aria-hidden className="h-px w-12 bg-[var(--gold)]" />
-                  <p className={SCRIPT_LABEL}>Amna</p>
-                </div>
-              </article>
-            </Reveal>
-        </div>
-      </PageSection>
-
-      <Seam from="blush" into="sand" />
-
-      {/* WHY THIS MATTERS */}
-      <PageSection surface="sand">
-        <div className="max-w-4xl">
-          <Reveal>
-            <Eyebrow>Why This Matters</Eyebrow>
-          </Reveal>
-          <PageHeading size="h1">
-            Equipping women to navigate — and <Accent>ultimately influence</Accent> the systems in
-            which they lead.
-          </PageHeading>
-          <Reveal delay={120} duration="slow">
-            <div className="mt-8 md:mt-10 max-w-2xl">
-              <p className="type-body text-copy">
-                I do not believe the solution is to reshape women into replicas of a traditional
-                leadership archetype.
-              </p>
-              <p className="mt-3 font-serif italic text-[18px] md:text-[20px] text-foreground leading-snug">
-                I believe the solution lies in five shifts —
-              </p>
+            <div className="note-paper relative rotate-[-0.35deg] border border-[color-mix(in_oklab,var(--gold)_18%,transparent)] px-5 sm:px-10 md:rotate-[-0.5deg] md:px-12">
+              <div aria-hidden className="absolute left-1/2 top-0 h-3 w-16 -translate-x-1/2 -translate-y-1/2 bg-[color-mix(in_oklab,var(--gold)_35%,var(--cream))] shadow-[0_2px_6px_oklch(0.4_0.04_70_/_0.2)]" />
+              <PersonalChapters />
             </div>
           </Reveal>
         </div>
+      </PageSection>
 
-        <ol className="mt-10 md:mt-12 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 md:gap-y-8">
-          {FIVE_SHIFTS.map((s, i) => (
-            <Reveal key={s.n} as="li" delay={i * 100} duration="slow" className="flex gap-4 items-center">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] font-serif italic text-[1rem] text-gold-deep">
-                {s.n}
-              </span>
-              <p className="font-serif text-[20px] md:text-[24px] lg:text-[26px] leading-[1.25] text-foreground">
-                {s.label} <em className="italic text-gold-warm">{s.accent}</em>
-                {s.tail ? <> {s.tail}</> : null}
-              </p>
-            </Reveal>
-          ))}
-        </ol>
+      <Seam from="blush" into="dark" />
 
-        <Reveal delay={60} duration="slow">
-          <div className="mt-10 md:mt-12 max-w-3xl border-l-2 border-[var(--gold)]/40 pl-6 md:pl-8">
-            <p className="type-body text-copy">
-              Learning evidence-based techniques to operate within complex systems is far more
-              powerful than internalizing a narrative of deficiency.
-              <br />
-              <span className="text-foreground italic font-serif">
-                This perspective shapes every aspect of my work.
-              </span>
+      {/* WHY THIS MATTERS — five shifts as one journey */}
+      <PageSection surface="dark" className="pb-4 md:pb-6">
+        <PageHeading dark size="h1" eyebrow="Why This Matters">
+          Equipping women to navigate — and <Accent>ultimately influence</Accent> the systems in
+          which they lead.
+        </PageHeading>
+        <Reveal delay={120} duration="slow">
+          <div className="mt-8 max-w-2xl md:mt-10">
+            <p className="type-body text-background/80">
+              I do not believe the solution is to reshape women into replicas of a traditional
+              leadership archetype.
+            </p>
+            <p className="mt-3 type-body text-gold-warm">
+              I believe the solution lies in five shifts —
             </p>
           </div>
         </Reveal>
 
-        <Reveal delay={80} duration="slow">
-          <figure className="mt-10 md:mt-12 max-w-3xl">
-            <span
-              aria-hidden
-              className="block font-serif text-[var(--gold)] text-[44px] md:text-[52px] leading-none select-none -mb-2 md:-mb-3"
-            >
-              "
-            </span>
-            <blockquote className="font-serif font-light text-xl md:text-2xl lg:text-[1.65rem] leading-[1.3] text-foreground">
-              The goal is not to fix women. It is to equip them to navigate — and ultimately{" "}
-              <em className="italic text-gold-warm">influence</em> — the systems in which they lead.
-            </blockquote>
-            <figcaption className="eyebrow mt-4 text-copy-muted">— The Work</figcaption>
-          </figure>
+        <ol className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-5">
+          {FIVE_SHIFTS.map((s, i) => {
+            const destination = i === FIVE_SHIFTS.length - 1;
+            return (
+              <Reveal key={s.n} as="li" delay={i * 120} duration="slow" className="group relative pt-10">
+                <span
+                  aria-hidden
+                  className="absolute left-5 right-0 top-[7px] h-px bg-gradient-to-r from-[var(--gold)] to-[color-mix(in_oklab,var(--gold)_12%,transparent)]"
+                />
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute left-0 top-0 h-4 w-4 rounded-full border border-[var(--gold)] transition-colors duration-700",
+                    destination
+                      ? "bg-[var(--gold)] ring-4 ring-[color-mix(in_oklab,var(--gold)_22%,transparent)]"
+                      : "bg-foreground group-hover:bg-[var(--gold)]",
+                  )}
+                />
+                <p className="eyebrow text-gold">{s.n}</p>
+                <p className="mt-3 type-body text-background">
+                  {s.label} <em className="not-italic font-normal text-gold-warm">{s.accent}</em>
+                  {s.tail ? <> {s.tail}</> : null}
+                </p>
+              </Reveal>
+            );
+          })}
+        </ol>
+
+        <ChapterDivider className="mt-16 md:mt-20" />
+
+        <Reveal duration="slow">
+          <div className="mx-auto mt-12 max-w-3xl text-center">
+            <p className="type-body text-background/80">
+              Learning evidence-based techniques to operate within complex systems is far more
+              powerful than internalizing a narrative of deficiency.
+            </p>
+            <p className="mt-4 font-serif italic text-[clamp(1.25rem,0.8vw+1rem,1.6rem)] leading-snug text-background">
+              This perspective shapes every aspect of my work.
+            </p>
+          </div>
         </Reveal>
       </PageSection>
 
       <PageCta
-        from="sand"
         title={
           <>
             Ready to move forward

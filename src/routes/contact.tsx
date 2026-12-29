@@ -3,6 +3,7 @@ import { Hairline, Reveal } from "@/components/site/primitives";
 import {
   Accent,
   CtaArrow,
+  ONE_LINE_CTA,
   PageHeading,
   PageHero,
   PageSection,
@@ -34,16 +35,38 @@ const INTEREST = [
   "Other",
 ];
 
-const FIELD =
-  "mt-2.5 w-full bg-transparent border-0 border-b border-foreground/30 px-0 py-2.5 text-[length:var(--text-body)] focus:outline-none focus:border-foreground transition-colors";
+const LABEL = "eyebrow text-copy-muted transition-colors duration-500 group-focus-within:text-gold-ink";
+
+/** Underlined field whose gold rule draws in from the left on focus. */
+function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+  return (
+    <div className="group">
+      <label htmlFor={id} className={LABEL}>
+        {label}
+      </label>
+      <div className="relative mt-2.5">
+        {children}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[var(--gold-deep)] transition-transform duration-700 ease-[var(--ease-out-soft)] group-focus-within:scale-x-100"
+        />
+      </div>
+    </div>
+  );
+}
+
+const INPUT =
+  "w-full border-0 border-b border-foreground/25 bg-transparent px-0 py-2.5 text-[length:var(--text-body)] text-foreground focus:outline-none";
 
 function PathCard({
+  index,
   eyebrow,
   title,
   body,
   cta,
   dark = false,
 }: {
+  index: number;
   eyebrow: string;
   title: string;
   body: string;
@@ -53,28 +76,39 @@ function PathCard({
   return (
     <div
       className={cn(
-        "group relative flex h-full flex-col p-5 sm:p-8 transition-[transform,box-shadow,border-color] duration-[var(--motion-interaction)] ease-[var(--ease-out-soft)] hover:-translate-y-1.5 md:max-lg:p-6 lg:p-10",
+        "group relative flex h-full flex-col overflow-hidden p-5 sm:p-8 transition-[transform,box-shadow,border-color] duration-[var(--motion-interaction)] ease-[var(--ease-out-soft)] hover:-translate-y-1.5 md:p-10",
         dark
           ? "bg-foreground text-background"
-          : "border border-[color-mix(in_oklch,var(--gold)_20%,transparent)] bg-[color-mix(in_oklch,var(--background)_72%,transparent)] hover:border-[color-mix(in_oklch,var(--gold)_45%,transparent)]",
+          : "border border-[color-mix(in_oklab,var(--gold)_25%,transparent)] bg-[color-mix(in_oklab,var(--background)_72%,transparent)] hover:border-[color-mix(in_oklab,var(--gold)_45%,transparent)]",
       )}
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute left-0 top-8 h-10 w-1 bg-[var(--gold)] transition-[height] duration-[var(--motion-interaction)] ease-[var(--ease-out-soft)] group-hover:h-16"
+        className="absolute left-0 top-0 h-[3px] w-16 bg-[var(--gold)] transition-[width] duration-700 ease-[var(--ease-out-soft)] group-hover:w-full"
       />
-      <p className={cn("eyebrow", dark ? "text-gold" : "text-copy-muted")}>{eyebrow}</p>
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute right-6 top-4 select-none font-serif font-light leading-none text-[5.5rem] transition-colors duration-700",
+          dark
+            ? "text-background/[0.06] group-hover:text-[color-mix(in_oklab,var(--gold)_25%,transparent)]"
+            : "text-[color-mix(in_oklab,var(--gold)_14%,transparent)] group-hover:text-[color-mix(in_oklab,var(--gold)_30%,transparent)]",
+        )}
+      >
+        {String(index).padStart(2, "0")}
+      </span>
+      <p className={cn("eyebrow", dark ? "text-gold" : "text-gold-ink")}>{eyebrow}</p>
       <h2
         className={cn(
-          "mt-5 max-w-md font-serif font-light type-h2 leading-[1.08] tracking-[-0.02em]",
+          "mt-5 max-w-md pr-16 font-serif font-light type-h2 leading-[1.1] tracking-[-0.02em]",
           dark ? "text-background" : "text-foreground",
         )}
       >
         {title}
       </h2>
-      <p className={cn("mt-5 type-body flex-1", dark ? "text-background/80" : "text-copy")}>{body}</p>
+      <p className={cn("mt-5 flex-1 type-body", dark ? "text-background/80" : "text-copy")}>{body}</p>
       <div className="mt-auto pt-9">
-        <a href="#book" className={cn(dark ? "cta-primary-invert" : "cta-primary", "gap-3 whitespace-nowrap max-[359px]:whitespace-normal px-4 py-3 text-left text-[0.6875rem] tracking-[0.1em] max-sm:gap-2 max-sm:px-3 max-sm:text-[0.625rem] max-sm:tracking-[0.02em] md:max-lg:gap-2 md:max-lg:px-3 md:max-lg:text-[0.5625rem] md:max-lg:tracking-[0.02em]")}>
+        <a href="#book" className={cn(dark ? "cta-primary-invert" : "cta-primary", "w-full sm:w-auto", ONE_LINE_CTA, "max-sm:gap-2 max-sm:px-3 max-sm:tracking-[0.02em]")}>
           {cta} <CtaArrow />
         </a>
       </div>
@@ -86,9 +120,8 @@ function Contact() {
   return (
     <>
       <PageHero
-        eyebrow="Contact"
-        eyebrowScript
         containerClassName="pb-6 md:pb-10"
+        leadClassName="mt-4"
         title={
           <>
             Begin with a strategic <Accent>conversation.</Accent>
@@ -107,21 +140,20 @@ function Contact() {
 
       {/* PATHWAYS */}
       <PageSection surface="cream" className="py-12 md:py-16">
-        <PageHeading>
-          Two ways to <Accent>begin.</Accent>
-        </PageHeading>
-        <div className="mt-8 grid gap-6 md:grid-cols-2 items-stretch [&>*]:min-w-0">
+        <div className="grid items-stretch gap-6 md:grid-cols-2 [&>*]:min-w-0">
           <Reveal duration="slow">
             <PathCard
+              index={1}
               eyebrow="For Individuals"
               title="Book a Strategic Clarity Call"
               body="For high-performing women preparing for promotion, navigating complex organizational dynamics, or protecting leadership trajectory through transition."
               cta="Book a Strategic Clarity Call"
             />
           </Reveal>
-          <Reveal delay={100} duration="slow">
+          <Reveal delay={120} duration="slow">
             <PathCard
               dark
+              index={2}
               eyebrow="For Organizations"
               title="Schedule an Organizational Consultation"
               body="For HR, L&D, DEI, and talent leaders exploring coaching, workshops, strengths development, or structural advancement support."
@@ -135,13 +167,25 @@ function Contact() {
 
       {/* BOOKING EMBED */}
       <PageSection surface="sand" id="book" className="py-12 md:py-16">
-        <PageHeading eyebrow="Schedule">
-          Book a <Accent>time.</Accent>
+        <PageHeading>
+          Book a time<span className="text-gold-warm">.</span>
         </PageHeading>
         <Reveal variant="fade-up" delay={160} duration="slow">
-          <div className="mt-8 border border-[color-mix(in_oklch,var(--gold)_20%,transparent)] bg-background min-h-[240px] flex flex-col items-center justify-center px-8 py-12 text-center">
-            <p className="eyebrow text-copy-muted">Booking Embed</p>
-            <p className="mt-4 max-w-md font-serif italic text-[length:var(--text-lead)] text-copy leading-relaxed">
+          <div className="relative mt-10 flex min-h-[260px] flex-col items-center justify-center overflow-hidden border border-[color-mix(in_oklab,var(--gold)_25%,transparent)] bg-background px-8 py-14 text-center">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-60"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to right, color-mix(in oklab, var(--gold) 10%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in oklab, var(--gold) 10%, transparent) 1px, transparent 1px)",
+                backgroundSize: "calc(100% / 7) 52px",
+                maskImage: "radial-gradient(ellipse at center, black 20%, transparent 75%)",
+                WebkitMaskImage: "radial-gradient(ellipse at center, black 20%, transparent 75%)",
+              }}
+            />
+            <span aria-hidden className="relative mb-5 h-1.5 w-1.5 rotate-45 bg-[var(--gold-deep)]" />
+            <p className="relative eyebrow text-gold-ink">Booking Embed</p>
+            <p className="relative mt-4 max-w-md type-body text-copy">
               Calendly or booking system embed to be added here.
             </p>
           </div>
@@ -152,63 +196,79 @@ function Contact() {
 
       {/* ENQUIRY FORM */}
       <PageSection surface="cream" className="py-12 md:py-16">
-        <div className="grid gap-10 md:gap-14 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <PageHeading eyebrow="Message" size="h1">
+        <div className="grid gap-10 md:grid-cols-12 md:gap-14">
+          <div className="md:col-span-5 md:sticky md:top-28 md:self-start">
+            <PageHeading size="h1">
               Prefer to send a <Accent>message?</Accent>
             </PageHeading>
             <Reveal delay={100} duration="slow">
-              <p className="mt-5 type-body text-copy">
+              <p className="mt-5 max-w-sm type-body text-copy">
                 Share a few details and we will respond with a recommended next step.
               </p>
+              <div aria-hidden className="mt-8 h-px w-24 bg-[var(--gold)]/70" />
             </Reveal>
           </div>
 
           <Reveal variant="fade-up" delay={120} duration="slow" className="md:col-span-7">
-            <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
-              <div className="grid gap-6 md:grid-cols-2">
-                <div>
-                  <label htmlFor="name" className="eyebrow text-copy-muted">Full Name</label>
-                  <input id="name" type="text" required className={FIELD} />
-                </div>
-                <div>
-                  <label htmlFor="email" className="eyebrow text-copy-muted">Email Address</label>
-                  <input id="email" type="email" required className={FIELD} />
-                </div>
+            <form
+              className={cn("space-y-8 border border-[color-mix(in_oklab,var(--gold)_20%,transparent)] bg-[color-mix(in_oklab,var(--background)_72%,transparent)] p-6 sm:p-8 md:p-10")}
+              onSubmit={(e) => e.preventDefault()}
+            >
+              <div className="grid gap-8 md:grid-cols-2">
+                <Field id="name" label="Full Name">
+                  <input id="name" type="text" required autoComplete="name" className={INPUT} />
+                </Field>
+                <Field id="email" label="Email Address">
+                  <input id="email" type="email" required autoComplete="email" className={INPUT} />
+                </Field>
               </div>
 
-              <div>
-                <span className="eyebrow text-copy-muted">I am enquiring as</span>
+              <fieldset className="group">
+                <legend className={LABEL}>I am enquiring as</legend>
                 <div className="mt-3 flex flex-wrap gap-3">
                   {["Individual", "Organization"].map((v) => (
-                    <label key={v} className="inline-flex items-center gap-2.5 px-4 py-2.5 border border-[color-mix(in_oklch,var(--gold)_30%,transparent)] cursor-pointer text-[length:var(--text-small)] text-copy hover:border-foreground/60 has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background transition-colors">
-                      <input type="radio" name="enquirer" value={v} className="accent-foreground h-3.5 w-3.5" />
+                    <label
+                      key={v}
+                      className="inline-flex cursor-pointer items-center gap-2.5 border border-[color-mix(in_oklab,var(--gold)_30%,transparent)] px-4 py-2.5 text-[length:var(--text-small)] text-copy transition-colors duration-500 hover:border-foreground/60 has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--gold-deep)]"
+                    >
+                      <input type="radio" name="enquirer" value={v} className="peer sr-only" />
+                      <span
+                        aria-hidden
+                        className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-current after:h-1.5 after:w-1.5 after:scale-0 after:rounded-full after:bg-[var(--gold)] after:transition-transform after:duration-300 peer-checked:after:scale-100"
+                      />
                       {v}
                     </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
-              <div>
-                <label htmlFor="interest" className="eyebrow text-copy-muted">Area of Interest</label>
-                <select id="interest" className={FIELD}>
+              <Field id="interest" label="Area of Interest">
+                <select id="interest" className={cn(INPUT, "cursor-pointer")}>
                   <option value="">Select an option</option>
                   {INTEREST.map((opt) => (
-                    <option key={opt} value={opt}>{opt}</option>
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
                   ))}
                 </select>
-              </div>
+              </Field>
 
-              <div>
-                <label htmlFor="message" className="eyebrow text-copy-muted">Message</label>
-                <textarea id="message" rows={4} className="mt-2.5 w-full bg-background/60 border border-foreground/25 px-3 py-3 text-[length:var(--text-body)] focus:outline-none focus:border-foreground transition-colors" />
+              <div className="group">
+                <label htmlFor="message" className={LABEL}>
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  rows={5}
+                  className="mt-2.5 w-full border border-foreground/20 bg-background/70 px-4 py-3 text-[length:var(--text-body)] transition-colors duration-500 focus:border-[var(--gold-deep)] focus:outline-none"
+                />
               </div>
 
               <Hairline />
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <p className="type-micro">Your message will be reviewed confidentially.</p>
-                <button type="submit" className="cta-primary justify-between">
+                <button type="submit" className={cn("cta-primary", ONE_LINE_CTA)}>
                   Send Enquiry <CtaArrow />
                 </button>
               </div>

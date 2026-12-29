@@ -3,7 +3,7 @@ import gallupLogo from "@/assets/gallup-strengths.png";
 import cdpLogo from "@/assets/cdp.png";
 import inseadLogo from "@/assets/insead.png";
 
-/** Copy shared by both Organizations pages. `meter` is the share of the hero bar filled; null draws an open-ended line. */
+/** Copy for the Organizations page. `meter` is the share of the hero bar filled; null draws an open-ended line. */
 export const STATS = [
   { n: "81", suffix: " / 100", l: "women promoted per 100 men at first step to manager", s: "McKinsey Women in the Workplace 2024", meter: 81 },
   { n: "29%", suffix: "", l: "of C-suite roles globally held by women", s: "McKinsey Women in the Workplace 2025", meter: 29 },
@@ -107,11 +107,11 @@ export const RESEARCH_OUTCOMES = [
 
 export const OUTCOMES = [
   { n: "+", l: "Stronger mid-level leadership pipeline" },
-  { n: "↑", l: "Increased promotion readiness" },
-  { n: "↑", l: "Improved retention of high-potential women" },
-  { n: "↑", l: "Greater leadership confidence and visibility" },
-  { n: "↓", l: "Reduced burnout risk during critical career stages" },
-  { n: "=", l: "Clear alignment between individual growth and business objectives" },
+  { n: "+", l: "Increased promotion readiness" },
+  { n: "+", l: "Improved retention of high-potential women" },
+  { n: "+", l: "Greater leadership confidence and visibility" },
+  { n: "+", l: "Reduced burnout risk during critical career stages" },
+  { n: "+", l: "Clear alignment between individual growth and business objectives" },
 ];
 
 export const PARTNER_CRITERIA = [
@@ -133,4 +133,4 @@ export const NUMERAL =
   "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] font-serif italic text-[1rem] text-gold-deep";
 
 export const CARD =
-  "border border-[color-mix(in_oklch,var(--gold)_20%,transparent)] bg-[color-mix(in_oklch,var(--background)_72%,transparent)]";
+  "border border-[color-mix(in_oklab,var(--gold)_20%,transparent)] bg-[color-mix(in_oklab,var(--background)_72%,transparent)]";
