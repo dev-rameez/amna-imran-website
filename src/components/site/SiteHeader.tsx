@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -6,11 +6,12 @@ import { Container } from "./primitives";
 import logoSrc from "@/assets/logo.png";
 
 type NavItem = {
-  to: "/work-with-me" | "/organizations" | "/about" | "/insights" | "/contact";
+  to: "/" | "/work-with-me" | "/organizations" | "/about" | "/insights" | "/contact";
   label: string;
 };
 
 const NAV: readonly NavItem[] = [
+  { to: "/", label: "Home" },
   { to: "/work-with-me", label: "Work With Me" },
   { to: "/organizations", label: "Organizations" },
   { to: "/about", label: "About" },
@@ -39,6 +40,15 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  /* A link to the page you are already on does nothing by default, so on the
+     homepage the logo and Home return to the top instead. */
+  const homeToTop = (e: MouseEvent, to: string) => {
+    if (to !== "/" || pathname !== "/" || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
+  };
+
   return (
     <header
       className={cn(
@@ -55,7 +65,7 @@ export function SiteHeader() {
             compact ? "h-16" : "h-20",
           )}
         >
-          <Link to="/" aria-label="Amna Imran home" className="flex items-center gap-3">
+          <Link to="/" aria-label="Amna Imran home" onClick={(e) => homeToTop(e, "/")} className="flex items-center gap-3">
             <img
               src={logoSrc}
               alt="Amna Imran"
@@ -77,6 +87,7 @@ export function SiteHeader() {
               <Link
                 key={item.to}
                 to={item.to}
+                onClick={(e) => homeToTop(e, item.to)}
                 className={cn(NAV_LINK, pathname === item.to && "text-foreground after:scale-x-100")}
               >
                 {item.label}
@@ -108,7 +119,10 @@ export function SiteHeader() {
               <Link
                 key={item.to}
                 to={item.to}
-                onClick={() => setOpen(false)}
+                onClick={(e) => {
+                  setOpen(false);
+                  homeToTop(e, item.to);
+                }}
                 /* py-2.5 rather than py-1: at body size that lifts the tap
                    target from roughly 30px to 41px, which is a comfortable
                    thumb target without changing the menu's spacing rhythm. */
