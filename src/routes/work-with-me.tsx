@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Hairline, Reveal } from "@/components/site/primitives";
+import { BackLink } from "@/components/site/BackLink";
+import { Container, Hairline, Reveal } from "@/components/site/primitives";
 import {
   Accent,
   ChapterDivider,
@@ -295,6 +296,11 @@ function WhoThisIsFor() {
 function WorkWithMe() {
   return (
     <>
+      <div className="relative z-10">
+        <Container>
+          <BackLink at="hero" className="top-1 text-foreground md:top-5" />
+        </Container>
+      </div>
       <PageHero
         eyebrow="For Individuals"
         size="h1"
@@ -398,6 +404,7 @@ function WorkWithMe() {
 
       {/* ELEVATE DETAILED — timeline */}
       <PageSection surface="dark" id="elevate">
+        <BackLink at="elevate" className="-top-13 text-background md:-top-16" />
         <PageHeading dark eyebrow="Signature Program">
           ELEVATE<span className="text-[var(--gold)]">™</span> —{" "}
           <Accent>Strategic Advancement Program</Accent>
@@ -500,6 +507,7 @@ function WorkWithMe() {
 
       {/* LEAD & THRIVE THROUGH MOTHERHOOD */}
       <PageSection surface="cream" id="lead-thrive">
+        <BackLink at="lead-thrive" className="-top-13 text-foreground md:-top-16" />
         <PageHeading eyebrow="Career Continuity">
           Lead &amp; Thrive Through <Accent>Motherhood.</Accent>
         </PageHeading>

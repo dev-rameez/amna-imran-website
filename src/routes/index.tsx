@@ -1498,7 +1498,7 @@ function ProgrammeColumn({
   detail: React.ReactNode;
   ctaLabel: string;
   /** Section id on /work-with-me this programme's CTA should land on. */
-  ctaHash: string;
+  ctaHash: "elevate" | "lead-thrive";
   delay?: number;
   className?: string;
 }) {
@@ -1612,7 +1612,9 @@ function ProgrammeColumn({
       <Link
         to="/work-with-me"
         hash={ctaHash}
-        className="cta-primary mt-8 self-start lg:justify-self-center"
+        state={{ backLink: ctaHash }}
+        id={`explore-${ctaHash}`}
+        className="cta-primary scroll-mt-[45vh] mt-8 self-start lg:justify-self-center"
         onClick={() => track("programme_explored", { section: "programmes", programme: ctaHash })}
       >
         {ctaLabel} <span aria-hidden className="cta-arrow">→</span>
@@ -2098,7 +2100,12 @@ function WhyDifferentSection() {
           </Reveal>
 
           <Reveal delay={120} variant="fade-up">
-            <Link to="/work-with-me" className="cta-secondary mt-10">
+            <Link
+              to="/work-with-me"
+              state={{ backLink: "hero" }}
+              id="see-how-we-work"
+              className="cta-secondary mt-10 scroll-mt-[45vh]"
+            >
               See how we would work together <span aria-hidden className="cta-arrow">→</span>
             </Link>
           </Reveal>
